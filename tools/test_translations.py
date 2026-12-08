@@ -88,6 +88,12 @@ check("enemy-squad-star-only DE",
       de.get("enemy-squad-star-only.header") == "Zugmarkierung bei ausgeblendeten Bezeichnungen")
 check("enemy-squad-star-only EN",
       en.get("enemy-squad-star-only.header") == "Platoon marker also when labels hidden")
+check("keep-visible-on-alt DE",
+      de.get("enemy-squad-keep-visible-on-alt.header") == "Gegner-Zugbezeichnungen bei ALT sichtbar lassen")
+check("normal-size-number EN",
+      en.get("enemy-squad-number-normal-size.header") == "Use normal-size platoon numbers")
+check("marker-space DE",
+      de.get("enemy-squad-marker-space.header") == "Leerzeichen bei Zugnummer einfügen")
 check("star-position options DE",
        [de.get("star-position.option.before"), de.get("star-position.option.both"),
        de.get("star-position.option.after")] == ["*Bezeichnung", "*Bezeichnung*", "Bezeichnung*"])

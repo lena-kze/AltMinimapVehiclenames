@@ -14,7 +14,8 @@ class ConfigVersion(object):
     V5 = 5
     V6 = 6
     V7 = 7
-    CURRENT = V7
+    V8 = 8
+    CURRENT = V8
 
 
 def _migrateV1ToV2(configDict):
@@ -46,12 +47,19 @@ def _migrateV6ToV7(configDict):
     configDict.setdefault('enemy-squad-star-only', False)
 
 
+def _migrateV7ToV8(configDict):
+    configDict.setdefault('enemy-squad-keep-visible-on-alt', False)
+    configDict.setdefault('enemy-squad-number-normal-size', False)
+    configDict.setdefault('enemy-squad-marker-space', False)
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
     ConfigVersion.V4: _migrateV3ToV4,
     ConfigVersion.V6: _migrateV5ToV6,
     ConfigVersion.V7: _migrateV6ToV7,
+    ConfigVersion.V8: _migrateV7ToV8,
 }
 
 

@@ -173,6 +173,9 @@ registered = sorted(t for t, _ in g_configParams.items())
 check("Params registriert",
        registered == ["ally-names",
                       "enabled", "enemy-names",
+                      "enemy-squad-keep-visible-on-alt",
+                      "enemy-squad-marker-space",
+                      "enemy-squad-number-normal-size",
                       "enemy-squad-star-only", "enemy-squad-star-position",
                       "mark-enemy-squads",
                       "squad-names", "squad-names-alt", "squad-names-no-alt"])
@@ -187,6 +190,12 @@ check("enemy-squad-star-position default after",
       g_configParams.enemySquadStarPosition.defaultValue == "after")
 check("enemy-squad-star-only default False",
       g_configParams.enemySquadStarOnly.defaultValue is False)
+check("enemy-squad-keep-visible-on-alt default False",
+      g_configParams.enemySquadKeepVisibleOnAlt.defaultValue is False)
+check("enemy-squad-number-normal-size default False",
+      g_configParams.enemySquadNumberNormalSize.defaultValue is False)
+check("enemy-squad-marker-space default False",
+      g_configParams.enemySquadMarkerSpace.defaultValue is False)
 check("TeamNamesMode-Konstanten",
       {TeamNamesMode.SHOW_ON_ALT, TeamNamesMode.HIDE_ON_ALT,
        TeamNamesMode.ALWAYS, TeamNamesMode.NEVER}
@@ -255,8 +264,8 @@ g_configParams.enabled.jsonValue = True
 # 4) CONFIG_TEMPLATE: Platzhalter vollstaendig, JSON parsebar
 # ----------------------------------------------------------------------
 default_tokens = settings_mod.getDefaultConfigTokens()
-check("getDefaultConfigTokens: alle 9 Tokens",
-      sorted(default_tokens) == ["ally-names", "enabled", "enemy-names", "enemy-squad-star-only", "enemy-squad-star-position", "mark-enemy-squads", "squad-names", "squad-names-alt", "squad-names-no-alt"])
+check("getDefaultConfigTokens: alle 12 Tokens",
+      sorted(default_tokens) == ["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space", "enemy-squad-number-normal-size", "enemy-squad-star-only", "enemy-squad-star-position", "mark-enemy-squads", "squad-names", "squad-names-alt", "squad-names-no-alt"])
 missing = re.findall(r'%\(([^)]*)\)s', CONFIG_TEMPLATE)
 check("Template-Platzhalter = Tokenliste", sorted(set(missing)) == sorted(default_tokens))
 rendered = CONFIG_TEMPLATE % default_tokens
@@ -281,7 +290,7 @@ d2 = config_file.g_configFiles.config.loadConfigDict()
 check("Roundtrip write/load: enemy-names", same(d2.get("enemy-names"), "always"))
 
 # ----------------------------------------------------------------------
-# 6) Migrations: V1 -> V2 -> V3 -> V4 -> V5 -> V6 -> V7
+# 6) Migrations: V1 -> ... -> V8
 # ----------------------------------------------------------------------
 legacy = {
     "enabled": True,
@@ -296,8 +305,8 @@ migrations.performConfigMigrations()
 d_legacy = config_file.g_configFiles.config.loadConfigDict()
 check("Migration V1->V3: squad-names default -> always",
       d_legacy.get("squad-names") == "always")
-check("Migration V1->V7: __version__ = 7",
-      d_legacy.get("__version__") == migrations.ConfigVersion.V7)
+check("Migration V1->V8: __version__ = 8",
+      d_legacy.get("__version__") == migrations.ConfigVersion.V8)
 check("Migration V1->V3: squad-names-no-alt/alt Standard",
       d_legacy.get("squad-names-no-alt") == "username"
        and d_legacy.get("squad-names-alt") == "vehicle")
@@ -307,12 +316,16 @@ check("Migration V5->V6: Nur-Sternchen inaktiv",
       d_legacy.get("enemy-squad-star-only") is False)
 check("Migration V6->V7: Sternposition Standard",
       d_legacy.get("enemy-squad-star-position") == "after")
+check("Migration V7->V8: neue Optionen Standard false",
+      d_legacy.get("enemy-squad-keep-visible-on-alt") is False
+      and d_legacy.get("enemy-squad-number-normal-size") is False
+      and d_legacy.get("enemy-squad-marker-space") is False)
 check("Migration V1->V3: uebrige Werte unveraendert",
       d_legacy.get("enemy-names") == "always"
        and d_legacy.get("ally-names") == "show-on-alt")
 second = dict(d_legacy)
 migrations.performConfigMigrations()
-check("Migration idempotent (V7 bleibt)",
+check("Migration idempotent (V8 bleibt)",
       config_file.g_configFiles.config.loadConfigDict() == second)
 check("isVersion(V1, 1) True",
       migrations.isVersion({"__version__": 1}, migrations.ConfigVersion.V1))
@@ -439,8 +452,9 @@ check("Dropdowns vorhanden", sorted(dropdown_names()) ==
               "squad-names-no-alt", "squad-names-alt",
               "enemy-squad-star-position"]))
 check("Platoon-Markierungen vorhanden",
-       sorted(p.get("varName") for p in modal["column1"] if p.get("type") == "CheckBox")
-       == ["enemy-squad-star-only", "mark-enemy-squads"])
+      sorted(p.get("varName") for p in modal["column1"] if p.get("type") == "CheckBox")
+      == ["enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space",
+          "enemy-squad-number-normal-size", "enemy-squad-star-only", "mark-enemy-squads"])
 check("Sternposition-Dropdown vorhanden",
        [p.get("varName") for p in modal["column1"] if p.get("type") == "Dropdown"].count("enemy-squad-star-position") == 1)
 check("Gegner-Zug-Markierung: Stern und Zugnummer",
@@ -498,6 +512,9 @@ check("onConfigFileReload pusht alle Tokens",
                                       "squad-names-no-alt", "squad-names-alt",
                                       "mark-enemy-squads", "enemy-squad-star-position",
                                       "enemy-squad-star-only",
+                                      "enemy-squad-keep-visible-on-alt",
+                                      "enemy-squad-number-normal-size",
+                                      "enemy-squad-marker-space",
                                       "enabled"]))
 check("onConfigFileReload enemy-names msa 1 (hide-on-alt)",
       pushed["enemy-names"] == 1)

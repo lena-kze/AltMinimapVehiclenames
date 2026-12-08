@@ -74,13 +74,19 @@ def _squadDisplayedName(info, isDown):
         if info.get('isEnemy') and g_configParams.markEnemySquads():
             marker = _enemySquadMarker(info)
             position = g_configParams.enemySquadStarPosition()
+            sep = ''
+            if position in (EnemySquadStarPosition.NUMBER_BEFORE,
+                            EnemySquadStarPosition.NUMBER_BOTH,
+                            EnemySquadStarPosition.NUMBER_AFTER):
+                if g_configParams.enemySquadMarkerSpace():
+                    sep = ' '
             if position in (EnemySquadStarPosition.BEFORE,
                             EnemySquadStarPosition.NUMBER_BEFORE):
-                return marker + info['vehicleName']
+                return marker + sep + info['vehicleName']
             if position in (EnemySquadStarPosition.BOTH,
                             EnemySquadStarPosition.NUMBER_BOTH):
-                return marker + info['vehicleName'] + marker
-            return info['vehicleName'] + marker
+                return marker + sep + info['vehicleName'] + sep + marker
+            return info['vehicleName'] + sep + marker
         return info['vehicleName']
     if not info.get('isOwnSquad'):
         return info['vehicleName']
@@ -104,9 +110,15 @@ def _enemySquadMarker(info):
     if position in (EnemySquadStarPosition.NUMBER_BEFORE,
                     EnemySquadStarPosition.NUMBER_BOTH,
                     EnemySquadStarPosition.NUMBER_AFTER):
-        marker = _superscriptNumber(info.get('squadIndex', 0))
-        if marker:
-            return marker
+        number = info.get('squadIndex', 0)
+        try:
+            digits = str(int(number))
+        except (TypeError, ValueError):
+            digits = ''
+        if digits and not digits.startswith('-'):
+            if g_configParams.enemySquadNumberNormalSize():
+                return digits
+            return u''.join(_SUPERSCRIPT_DIGITS.get(digit, digit) for digit in digits)
     return '*'
 
 
@@ -129,6 +141,9 @@ def _enemySquadMarkerFallbackVisible(entry, info, altPressed):
         return False
     mode = _enemyMode()
     if mode not in (TeamNamesMode.SHOW_ON_ALT, TeamNamesMode.HIDE_ON_ALT):
+        return False
+    if (altPressed and mode == TeamNamesMode.HIDE_ON_ALT
+            and g_configParams.enemySquadKeepVisibleOnAlt()):
         return False
     return not _visibleInMode(mode, altPressed)
 
@@ -186,7 +201,12 @@ def _applyEntryNameVisibility(plugin, entry, altPressed, info=None):
         plugin._invoke(entry.getID(), 'showVehicleName')
         return
     mode = _modeFor(entry, info)
-    if _visibleInMode(mode, altPressed):
+    visible = _visibleInMode(mode, altPressed)
+    if (not visible and altPressed and mode == TeamNamesMode.HIDE_ON_ALT
+            and entry.isEnemy() and info is not None and info.get('isSquad')
+            and g_configParams.enemySquadKeepVisibleOnAlt()):
+        visible = True
+    if visible:
         plugin._invoke(entry.getID(), 'showVehicleName')
     else:
         plugin._invoke(entry.getID(), 'hideVehicleName')

@@ -69,6 +69,12 @@ class ConfigParams(object):
             disabledValue=EnemySquadStarPosition.AFTER)
         self.enemySquadStarOnly = BooleanParam([
             'enemy-squad-star-only'], defaultValue=False, disabledValue=False)
+        self.enemySquadKeepVisibleOnAlt = BooleanParam([
+            'enemy-squad-keep-visible-on-alt'], defaultValue=False, disabledValue=False)
+        self.enemySquadNumberNormalSize = BooleanParam([
+            'enemy-squad-number-normal-size'], defaultValue=False, disabledValue=False)
+        self.enemySquadMarkerSpace = BooleanParam([
+            'enemy-squad-marker-space'], defaultValue=False, disabledValue=False)
 
     @staticmethod
     def items():

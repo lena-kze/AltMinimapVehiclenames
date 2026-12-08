@@ -72,5 +72,20 @@
     "Zeigt die gewählte Zugmarkierung für erkannte gegnerische Zugmitglieder auch dann, wenn ihre Fahrzeugbezeichnung laut Feind-Modus gerade ausgeblendet ist – z. B. bei gedrückter ALT-Taste.\n",
     "Erfordert die Markierung oben. Sinnvoll nur bei „Nur bei ALT“ oder „Bei ALT verstecken“; bei „Immer“ ist sie unnötig, bei „Nie“ bleiben auch die Markierungen ausgeblendet."
   ],
-  "credits.label": "Von Lena_Kze in Deutschland gemacht. <3"
+  "credits.label": "Von Lena_Kze in Deutschland gemacht. <3",
+  "enemy-squad-keep-visible-on-alt.header": "Gegner-Zugbezeichnungen bei ALT sichtbar lassen",
+  "enemy-squad-keep-visible-on-alt.body": [
+    "Wenn aktiviert, werden erkannte gegnerische Zugmitglied-Bezeichnungen bei gedrückter ALT-Taste nicht ausgeblendet.\n",
+    "Nur relevant, wenn 'Feind-Bezeichnungen' auf 'Bei ALT ausblenden' steht. Andere gegnerische Nicht-Zug-Bezeichnungen folgen weiter dem normalen Feind-Modus."
+  ],
+  "enemy-squad-number-normal-size.header": "Zugnummern in normaler Größe anzeigen",
+  "enemy-squad-number-normal-size.body": [
+    "Wenn aktiviert, werden Zugnummern-Markierungen als normale Ziffern statt als hochgestellte Ziffern angezeigt (z. B. 2 Name / 2 Name 2 / Name 2).\n",
+    "Gilt nur, wenn eine Zugnummer-Positionsoption ausgewählt ist."
+  ],
+  "enemy-squad-marker-space.header": "Leerzeichen bei Zugnummer einfügen",
+  "enemy-squad-marker-space.body": [
+    "Fügt ein Leerzeichen zwischen Zugnummer-Markierung und Fahrzeugname ein (z. B. ² Name, ² Name ², Name ² oder 2 Name, 2 Name 2, Name 2).\n",
+    "Gilt nur, wenn eine Zugnummer-Positionsoption ausgewählt ist."
+  ]
 }

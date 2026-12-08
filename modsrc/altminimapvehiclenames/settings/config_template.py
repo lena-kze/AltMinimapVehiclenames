@@ -70,7 +70,22 @@ CONFIG_TEMPLATE = '''{
     // relevant for "show-on-alt"/"hide-on-alt"). Requires "mark-enemy-squads".
     "enemy-squad-star-only": %(enemy-squad-star-only)s,
 
+    // Valid values: true/false (default: false)
+    // When true, detected enemy platoon member labels are not hidden by ALT
+    // while "enemy-names" is set to "hide-on-alt".
+    "enemy-squad-keep-visible-on-alt": %(enemy-squad-keep-visible-on-alt)s,
+
+    // Valid values: true/false (default: false)
+    // When true, platoon-number markers use normal-size digits instead of
+    // superscript digits.
+    "enemy-squad-number-normal-size": %(enemy-squad-number-normal-size)s,
+
+    // Valid values: true/false (default: false)
+    // When true, a space is inserted between a platoon-number marker and the
+    // vehicle name (e.g. "2 Name", "2 Name 2", "Name 2").
+    "enemy-squad-marker-space": %(enemy-squad-marker-space)s,
+
     // DO NOT touch "__version__" field
-    "__version__": 7
+    "__version__": 8
 }
 '''

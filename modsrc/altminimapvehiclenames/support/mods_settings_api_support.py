@@ -72,7 +72,16 @@ def _createTeamSettingsPart():
           body=Tr.ENEMY_SQUAD_STAR_POSITION_BODY),
       g_configParams.enemySquadStarOnly.renderParam(
           header=Tr.ENEMY_SQUAD_STAR_ONLY_HEADER,
-          body=Tr.ENEMY_SQUAD_STAR_ONLY_BODY)]
+          body=Tr.ENEMY_SQUAD_STAR_ONLY_BODY),
+      g_configParams.enemySquadKeepVisibleOnAlt.renderParam(
+          header=Tr.ENEMY_SQUAD_KEEP_VISIBLE_ON_ALT_HEADER,
+          body=Tr.ENEMY_SQUAD_KEEP_VISIBLE_ON_ALT_BODY),
+      g_configParams.enemySquadNumberNormalSize.renderParam(
+          header=Tr.ENEMY_SQUAD_NUMBER_NORMAL_SIZE_HEADER,
+          body=Tr.ENEMY_SQUAD_NUMBER_NORMAL_SIZE_BODY),
+      g_configParams.enemySquadMarkerSpace.renderParam(
+          header=Tr.ENEMY_SQUAD_MARKER_SPACE_HEADER,
+          body=Tr.ENEMY_SQUAD_MARKER_SPACE_BODY)]
 
 
 def _createCreditsPart():

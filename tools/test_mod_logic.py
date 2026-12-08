@@ -88,6 +88,9 @@ g_configParams = _t.SimpleNamespace(
     markEnemySquads=_FakeParam(True),
     enemySquadStarPosition=_FakeParam(_EnemySquadStarPosition.AFTER),
     enemySquadStarOnly=_FakeParam(False),
+    enemySquadKeepVisibleOnAlt=_FakeParam(False),
+    enemySquadNumberNormalSize=_FakeParam(False),
+    enemySquadMarkerSpace=_FakeParam(False),
 )
 
 _stubParams = _t.ModuleType("altminimapvehiclenames.settings.config_param")
@@ -175,6 +178,9 @@ def resetParams():
     g_configParams.markEnemySquads.value = True
     g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.AFTER
     g_configParams.enemySquadStarOnly.value = False
+    g_configParams.enemySquadKeepVisibleOnAlt.value = False
+    g_configParams.enemySquadNumberNormalSize.value = False
+    g_configParams.enemySquadMarkerSpace.value = False
 
 
 resetParams()
@@ -698,3 +704,38 @@ if fails:
     print("FEHLGESCHLAGEN: %d" % len(fails))
     sys.exit(1)
 print("Alle Tests bestanden.")
+
+
+# Req 1 (Option): enemy-squad-keep-visible-on-alt haelt nur Zug-Gegner bei ALT sichtbar.
+bpK = FakePlugin()
+bpK._entries = {5: Entry(5, True), 2: Entry(2, True)}
+g_configParams.enemyNames.value = _TeamNamesMode.HIDE_ON_ALT
+g_configParams.enemySquadKeepVisibleOnAlt.value = True
+info_squad = {"isSquad": True, "isEnemy": True, "isOwnSquad": False, "isForeignSquad": True,
+              "classTag": "heavyTank", "guiPropsName": "enemy", "playerName": "P", "vehicleName": "IS-3", "squadIndex": 2}
+info_nonsquad = {"isSquad": False, "isEnemy": True, "isOwnSquad": False, "isForeignSquad": False,
+                 "classTag": "lightTank", "guiPropsName": "enemy", "playerName": "Q", "vehicleName": "LT"}
+A(bpK, bpK._entries[5], altPressed=True, info=info_squad)
+A(bpK, bpK._entries[2], altPressed=True, info=info_nonsquad)
+check("Keep-on-ALT: Zug-Gegner bleibt bei ALT sichtbar", (5, "showVehicleName") in bpK.invoked)
+check("Keep-on-ALT: Nicht-Zug-Gegner wird bei ALT ausgeblendet", (2, "hideVehicleName") in bpK.invoked)
+g_configParams.enemySquadKeepVisibleOnAlt.value = False
+bpK2 = FakePlugin(); bpK2._entries = {5: Entry(5, True)}
+A(bpK2, bpK2._entries[5], altPressed=True, info=info_squad)
+check("Keep-on-ALT aus: Zug-Gegner wird bei ALT ausgeblendet", bpK2.invoked[-1] == (5, "hideVehicleName"))
+
+# Req 2/3: Normale Ziffer + Leerzeichen fuer Zugnummer.
+g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BEFORE
+g_configParams.enemySquadNumberNormalSize.value = True
+g_configParams.enemySquadMarkerSpace.value = True
+name_n = ns["_squadDisplayedName"](info_squad, False)
+check("Normale Zahl + Leerzeichen: '2 IS-3'", name_n == "2 IS-3")
+g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BOTH
+check("Normale Zahl beidseitig: '2 IS-3 2'", ns["_squadDisplayedName"](info_squad, False) == "2 IS-3 2")
+g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_AFTER
+check("Normale Zahl nachher: 'IS-3 2'", ns["_squadDisplayedName"](info_squad, False) == "IS-3 2")
+g_configParams.enemySquadNumberNormalSize.value = False
+g_configParams.enemySquadStarPosition.value = _EnemySquadStarPosition.NUMBER_BEFORE
+check("Hochgestellt + Leerzeichen: '² IS-3'", ns["_squadDisplayedName"](info_squad, False) == u"\u00b2 IS-3")
+
+resetParams()
