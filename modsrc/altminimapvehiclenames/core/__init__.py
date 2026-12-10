@@ -337,6 +337,13 @@ _PATCHED = False
 
 
 def _patched_handleShowExtendedInfo(self, event):
+    if getattr(self, '_parentObj', None) is None:
+        # Plugin ist bereits gestoppt (veraltete Instanz): das Original wuerde
+        # an _parentObj.isModalViewShown() scheitern.
+        return
+    if not _modEnabled():
+        _orig_handleShowExtendedInfo(self, event)
+        return
     _ensureInitialReset(self)
     _orig_handleShowExtendedInfo(self, event)
     try:
@@ -350,6 +357,9 @@ def _patched_handleShowExtendedInfo(self, event):
 
 
 def _patched_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted=False):
+    if not _modEnabled():
+        _orig_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted)
+        return
     _ensureInitialReset(self)
     _orig_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted)
     try:
@@ -385,6 +395,9 @@ def _patched_setVehicleInfo(self, vehicleID, entry, vInfo, guiProps, isSpotted=F
 
 
 def _patched_setActive(self, entry, active):
+    if not _modEnabled():
+        _orig_setActive(self, entry, active)
+        return
     _ensureInitialReset(self)
     _orig_setActive(self, entry, active)
     if not active:
@@ -399,6 +412,8 @@ def _patched_setActive(self, entry, active):
 
 def _patched_setSettings(self):
     _orig_setSettings(self)
+    if not _modEnabled():
+        return
     try:
         _applyNameRules(self)
     except Exception:
@@ -407,6 +422,8 @@ def _patched_setSettings(self):
 
 def _patched_updateSettings(self, diff):
     _orig_updateSettings(self, diff)
+    if not _modEnabled():
+        return
     try:
         _applyNameRules(self)
     except Exception:
@@ -484,18 +501,30 @@ def _removePatch():
 # ---------------------------------------------------------------------------
 # init / fini (Battle-Events)
 # ---------------------------------------------------------------------------
+def _resetBattleState():
+    global _altDown, _resetDone
+    _altDown = False
+    _vehInfo.clear()
+    _resetDone = False
+
+
 def _onBattleEnter():
     try:
+        _resetBattleState()
         _applyPatch()
     except Exception:
         _logger.exception('%s Konnte Patch beim Kampfstart nicht setzen', _TAG)
 
 
 def _onBattleExit():
+    # Der Patch bleibt bis fini() installiert. Wuerde er hier entfernt, meldet
+    # ArenaVehiclesPlugin.stop() danach einen anderen (ungepatchten) Listener
+    # ab als in start() registriert: der alte Listener bliebe am ALT-Event
+    # haengen und jede verwaiste Minimap wirft bei jedem ALT-Druck Fehler.
     try:
-        _removePatch()
+        _resetBattleState()
     except Exception:
-        _logger.exception('%s Konnte Patch beim Kampfende nicht entfernen', _TAG)
+        _logger.exception('%s Konnte Kampfzustand nicht zuruecksetzen', _TAG)
 
 
 def init():

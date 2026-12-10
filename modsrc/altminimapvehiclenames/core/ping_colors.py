@@ -211,8 +211,6 @@ def applyPatch():
     global _orig_minimapAdd, _orig_markersAdd, _PATCHED
     if _PATCHED:
         return
-    if not g_configParams.enabled():
-        return
     minimapCls, markersCls = _importPlugins()
     _orig_minimapAdd = minimapCls._AreaStaticMarkerPlugin__addStaticMarker
     _orig_markersAdd = markersCls._AreaStaticMarkerPlugin__onStaticMarkerAdded
@@ -244,19 +242,14 @@ def _onBattleEnter():
         _logger.exception('%s Ping-Farben konnten nicht aktiviert werden', _TAG)
 
 
-def _onBattleExit():
-    try:
-        removePatch()
-    except Exception:
-        _logger.exception('%s Ping-Farben konnten nicht entfernt werden', _TAG)
-
-
 def init():
+    # Der Patch bleibt bis fini() bestehen (nicht beim Kampfende entfernen):
+    # Die Plugins melden in stop() genau den Handler ab, den sie in start()
+    # registriert haben. Ein zwischendurch entfernter Patch wuerde dazu fuehren,
+    # dass alte Handler am Feedback-Event haengen bleiben.
     g_playerEvents.onAvatarBecomePlayer += _onBattleEnter
-    g_playerEvents.onAvatarBecomeNonPlayer += _onBattleExit
 
 
 def fini():
     removePatch()
     g_playerEvents.onAvatarBecomePlayer -= _onBattleEnter
-    g_playerEvents.onAvatarBecomeNonPlayer -= _onBattleExit

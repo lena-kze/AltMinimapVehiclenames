@@ -684,6 +684,32 @@ check("enabled=false: kein Patch installiert",
       FakeAVP._setVehicleInfo == 'ORIG_SET')
 resetParams()
 
+# ---------------- KAMPFENDE: PATCH BLEIBT, ZUSTAND WIRD ZURUECKGESETZT ----------------
+# Regression: Wurde der Patch beim Kampfende entfernt, meldete
+# ArenaVehiclesPlugin.stop() einen anderen Listener ab als registriert; alte
+# Minimaps blieben am ALT-Event haengen und warfen bei jedem ALT Fehler.
+ns["_PATCHED"] = False
+ns["_applyPatch"]()
+patchedHandle = FakeAVP._ArenaVehiclesPlugin__handleShowExtendedInfo
+ns["_altDown"] = True
+ns["_vehInfo"][77] = {"isSquad": False}
+ns["_onBattleExit"]()
+check("Kampfende: Patch bleibt installiert",
+      FakeAVP._ArenaVehiclesPlugin__handleShowExtendedInfo is patchedHandle and ns["_PATCHED"])
+check("Kampfende: Zustand zurueckgesetzt", ns["_altDown"] is False and 77 not in ns["_vehInfo"])
+ns["_onBattleEnter"]()
+check("Naechster Kampfstart: derselbe Patch (kein Doppel-Patch)",
+      FakeAVP._ArenaVehiclesPlugin__handleShowExtendedInfo is patchedHandle)
+ns["_removePatch"]()
+
+# Veraltete Plugin-Instanz (_parentObj None) darf keinen Fehler werfen.
+_staleCalls = []
+ns["_orig_handleShowExtendedInfo"] = lambda self, event: _staleCalls.append(event)
+stale = FakePlugin()
+stale._parentObj = None
+ns["_patched_handleShowExtendedInfo"](stale, _t.SimpleNamespace(ctx={"isDown": True}))
+check("Veraltete Minimap: Original wird nicht aufgerufen, kein Fehler", _staleCalls == [])
+
 # ---------------- INITIAL-RESET + REVEAL-SCHUTZ ----------------
 bpR = FakePlugin()
 bpR._entries = {1: Entry(1, True), 2: Entry(2, False)}

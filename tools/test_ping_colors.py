@@ -255,8 +255,8 @@ check("Minimap-Handler wiederhergestellt", MinimapPlugin._AreaStaticMarkerPlugin
 check("3D-Handler wiederhergestellt", MarkersPlugin._AreaStaticMarkerPlugin__onStaticMarkerAdded is orig_mk)
 
 ns["init"]()
-check("init registriert Kampfstart/-ende",
-      len(g_playerEvents.onAvatarBecomePlayer._handlers) == 1 and len(g_playerEvents.onAvatarBecomeNonPlayer._handlers) == 1)
+check("init registriert nur den Kampfstart (Patch bleibt ueber Gefechte bestehen)",
+      len(g_playerEvents.onAvatarBecomePlayer._handlers) == 1 and not g_playerEvents.onAvatarBecomeNonPlayer._handlers)
 ns["fini"]()
 check("fini meldet sich ab", not g_playerEvents.onAvatarBecomePlayer._handlers)
 
