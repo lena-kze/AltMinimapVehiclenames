@@ -21,6 +21,8 @@ class AltMinimapVehiclenamesMod(object):
             translations.loadTranslations()
             from altminimapvehiclenames import core
             core.init()
+            from altminimapvehiclenames.core import ping_colors
+            ping_colors.init()
             self.__resolveSoftDependenciesSafely()
             if self.isModsSettingsApiPresent:
                 from altminimapvehiclenames.support import mods_settings_api_support
@@ -51,6 +53,8 @@ class AltMinimapVehiclenamesMod(object):
         try:
             from altminimapvehiclenames import core
             core.fini()
+            from altminimapvehiclenames.core import ping_colors
+            ping_colors.fini()
         except Exception:
             logger.error('Error occurred while finalizing AltMinimapVehiclenames mod', exc_info=True)
 

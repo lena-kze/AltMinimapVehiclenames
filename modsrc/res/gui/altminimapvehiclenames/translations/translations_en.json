@@ -86,5 +86,13 @@
   "enemy-squad-marker-space.body": [
     "Adds a space between the platoon-number marker and the vehicle name (e.g. ² Name, ² Name ², Name ² or 2 Name, 2 Name 2, Name 2).\n",
     "Only applies when a platoon-number marker position is selected."
-  ]
+  ],
+  "ping-settings.label": "Platoon ping color",
+  "squad-ping-color-enabled.header": "Recolor platoon pings",
+  "squad-ping-color-enabled.body": [
+    "While you play in a platoon, pings of your platoon - including your own - are shown in the chosen color, on the minimap and in the battle world.\n",
+    "Pings of all other players keep the default yellow. Without a platoon nothing is recolored. Changes apply to the next ping, also during a battle."
+  ],
+  "squad-ping-color.header": "Platoon ping color",
+  "squad-ping-color.body": "Default is a light aqua between cyan and blue. The bright core of the marker stays white, only the colored glow changes."
 }

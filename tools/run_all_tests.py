@@ -6,6 +6,7 @@ Tests:
   1. test_mod_logic.py      - Battle-Logik (core.py, simulierte Engine-API)
   2. test_settings.py       - Settings-Framework (Params, Config, MSA, Sprache)
   3. test_translations.py   - Parity DE/EN der Uebersetzungsdateien
+  4. test_ping_colors.py    - Ping-Farben (Farbmatrix, eigene/verbuendete Pings)
 """
 import os
 import subprocess
@@ -13,7 +14,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJ = os.path.abspath(os.path.join(HERE, os.pardir))
-SUITES = ["test_mod_logic.py", "test_settings.py", "test_translations.py"]
+SUITES = ["test_mod_logic.py", "test_settings.py", "test_translations.py", "test_ping_colors.py"]
 
 
 def main():

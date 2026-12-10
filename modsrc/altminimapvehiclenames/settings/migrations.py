@@ -15,7 +15,8 @@ class ConfigVersion(object):
     V6 = 6
     V7 = 7
     V8 = 8
-    CURRENT = V8
+    V9 = 9
+    CURRENT = V9
 
 
 def _migrateV1ToV2(configDict):
@@ -53,6 +54,12 @@ def _migrateV7ToV8(configDict):
     configDict.setdefault('enemy-squad-marker-space', False)
 
 
+def _migrateV8ToV9(configDict):
+    # V9: Ping-Farbe fuer den eigenen Zug.
+    configDict.setdefault('squad-ping-color-enabled', True)
+    configDict.setdefault('squad-ping-color', [46, 196, 255])
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -60,6 +67,7 @@ _MIGRATIONS = {
     ConfigVersion.V6: _migrateV5ToV6,
     ConfigVersion.V7: _migrateV6ToV7,
     ConfigVersion.V8: _migrateV7ToV8,
+    ConfigVersion.V9: _migrateV8ToV9,
 }
 
 

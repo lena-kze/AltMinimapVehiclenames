@@ -70,6 +70,12 @@ def map_entries():
     for name in sorted(os.listdir(trans_dir)):
         entries.append(("res/gui/altminimapvehiclenames/translations/" + name,
                         os.path.join(trans_dir, name)))
+    # Gepatchte Flash-Bibliotheken fuer die Ping-Farben (tools/patch_ping_swfs.ps1)
+    flash_dir = os.path.join(MODSRC, "res", "gui", "flash")
+    if os.path.isdir(flash_dir):
+        for name in sorted(os.listdir(flash_dir)):
+            if name.endswith(".swf"):
+                entries.append(("res/gui/flash/" + name, os.path.join(flash_dir, name)))
     return entries
 
 

@@ -24,6 +24,10 @@ class EnemySquadStarPosition(object):
     NUMBER_AFTER = 'number-after'
 
 
+# Helles Aqua zwischen Cyan und Blau ("das Gelb, nur in Blau").
+DEFAULT_SQUAD_PING_COLOR = (46, 196, 255)
+
+
 _TEAM_OPTIONS = [
     Option(TeamNamesMode.SHOW_ON_ALT, 0, 'option.show-on-alt'),
     Option(TeamNamesMode.HIDE_ON_ALT, 1, 'option.hide-on-alt'),
@@ -75,6 +79,10 @@ class ConfigParams(object):
             'enemy-squad-number-normal-size'], defaultValue=False, disabledValue=False)
         self.enemySquadMarkerSpace = BooleanParam([
             'enemy-squad-marker-space'], defaultValue=False, disabledValue=False)
+        self.squadPingColorEnabled = BooleanParam([
+            'squad-ping-color-enabled'], defaultValue=True, disabledValue=False)
+        self.squadPingColor = ColorParam([
+            'squad-ping-color'], defaultValue=DEFAULT_SQUAD_PING_COLOR)
 
     @staticmethod
     def items():

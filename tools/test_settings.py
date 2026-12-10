@@ -171,14 +171,17 @@ def same(source, target):
 # ----------------------------------------------------------------------
 registered = sorted(t for t, _ in g_configParams.items())
 check("Params registriert",
-       registered == ["ally-names",
-                      "enabled", "enemy-names",
-                      "enemy-squad-keep-visible-on-alt",
-                      "enemy-squad-marker-space",
-                      "enemy-squad-number-normal-size",
-                      "enemy-squad-star-only", "enemy-squad-star-position",
-                      "mark-enemy-squads",
-                      "squad-names", "squad-names-alt", "squad-names-no-alt"])
+      registered == sorted(["ally-names",
+                            "enabled", "enemy-names",
+                            "enemy-squad-keep-visible-on-alt",
+                            "enemy-squad-marker-space",
+                            "enemy-squad-number-normal-size",
+                            "enemy-squad-star-only", "enemy-squad-star-position",
+                            "mark-enemy-squads",
+                            "squad-names", "squad-names-alt", "squad-names-no-alt",
+                            "squad-ping-color-enabled", "squad-ping-color"]))
+check("squad-ping-color default Aqua", tuple(g_configParams.squadPingColor.defaultValue) == (46, 196, 255))
+check("squad-ping-color-enabled default True", g_configParams.squadPingColorEnabled.defaultValue is True)
 check("enemy-names default", same(g_configParams.enemyNames.defaultValue, "hide-on-alt"))
 check("ally-names default", same(g_configParams.allyNames.defaultValue, "show-on-alt"))
 check("squad-names default", same(g_configParams.squadNames.defaultValue, "always"))
@@ -238,7 +241,8 @@ for token, param in g_configParams.items():
     raw = json.loads(encoded)
     param.jsonValue = raw
 check("Roundtrip jsonValue: gesetzte rohe Werte werden uebernommen",
-      all(same(p.value, json.loads(p.jsonValue)) for _, p in g_configParams.items()))
+      all(same(list(p.value) if isinstance(p.value, tuple) else p.value, json.loads(p.jsonValue))
+          for _, p in g_configParams.items()))
 for token, param in g_configParams.items():
     param.msaValue = param.msaValue
 check("Roundtrip msaValue fuer alle Params stabil",
@@ -264,8 +268,8 @@ g_configParams.enabled.jsonValue = True
 # 4) CONFIG_TEMPLATE: Platzhalter vollstaendig, JSON parsebar
 # ----------------------------------------------------------------------
 default_tokens = settings_mod.getDefaultConfigTokens()
-check("getDefaultConfigTokens: alle 12 Tokens",
-      sorted(default_tokens) == ["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space", "enemy-squad-number-normal-size", "enemy-squad-star-only", "enemy-squad-star-position", "mark-enemy-squads", "squad-names", "squad-names-alt", "squad-names-no-alt"])
+check("getDefaultConfigTokens: alle 14 Tokens",
+      sorted(default_tokens) == sorted(["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space", "enemy-squad-number-normal-size", "enemy-squad-star-only", "enemy-squad-star-position", "mark-enemy-squads", "squad-names", "squad-names-alt", "squad-names-no-alt", "squad-ping-color-enabled", "squad-ping-color"]))
 missing = re.findall(r'%\(([^)]*)\)s', CONFIG_TEMPLATE)
 check("Template-Platzhalter = Tokenliste", sorted(set(missing)) == sorted(default_tokens))
 rendered = CONFIG_TEMPLATE % default_tokens
@@ -305,8 +309,11 @@ migrations.performConfigMigrations()
 d_legacy = config_file.g_configFiles.config.loadConfigDict()
 check("Migration V1->V3: squad-names default -> always",
       d_legacy.get("squad-names") == "always")
-check("Migration V1->V8: __version__ = 8",
-      d_legacy.get("__version__") == migrations.ConfigVersion.V8)
+check("Migration V1->V9: __version__ = 9",
+      d_legacy.get("__version__") == migrations.ConfigVersion.V9)
+check("Migration V8->V9: Zug-Ping-Farbe mit Standardwerten",
+      d_legacy.get("squad-ping-color-enabled") is True
+      and list(d_legacy.get("squad-ping-color")) == [46, 196, 255])
 check("Migration V1->V3: squad-names-no-alt/alt Standard",
       d_legacy.get("squad-names-no-alt") == "username"
        and d_legacy.get("squad-names-alt") == "vehicle")
@@ -453,8 +460,12 @@ check("Dropdowns vorhanden", sorted(dropdown_names()) ==
               "enemy-squad-star-position"]))
 check("Platoon-Markierungen vorhanden",
       sorted(p.get("varName") for p in modal["column1"] if p.get("type") == "CheckBox")
-      == ["enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space",
-          "enemy-squad-number-normal-size", "enemy-squad-star-only", "mark-enemy-squads"])
+      == sorted(["enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space",
+          "enemy-squad-number-normal-size", "enemy-squad-star-only", "mark-enemy-squads",
+          "squad-ping-color-enabled"]))
+check("Ping-Farbwaehler vorhanden",
+      sorted(p.get("varName") for p in modal["column1"] if p.get("type") == "ColorChoice")
+      == ["squad-ping-color"])
 check("Sternposition-Dropdown vorhanden",
        [p.get("varName") for p in modal["column1"] if p.get("type") == "Dropdown"].count("enemy-squad-star-position") == 1)
 check("Gegner-Zug-Markierung: Stern und Zugnummer",
@@ -515,6 +526,7 @@ check("onConfigFileReload pusht alle Tokens",
                                       "enemy-squad-keep-visible-on-alt",
                                       "enemy-squad-number-normal-size",
                                       "enemy-squad-marker-space",
+                                      "squad-ping-color-enabled", "squad-ping-color",
                                       "enabled"]))
 check("onConfigFileReload enemy-names msa 1 (hide-on-alt)",
       pushed["enemy-names"] == 1)

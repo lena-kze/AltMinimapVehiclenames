@@ -87,5 +87,13 @@
   "enemy-squad-marker-space.body": [
     "Fügt ein Leerzeichen zwischen Zugnummer-Markierung und Fahrzeugname ein (z. B. ² Name, ² Name ², Name ² oder 2 Name, 2 Name 2, Name 2).\n",
     "Gilt nur, wenn eine Zugnummer-Positionsoption ausgewählt ist."
-  ]
+  ],
+  "ping-settings.label": "Ping-Farbe im Zug",
+  "squad-ping-color-enabled.header": "Zug-Pings einfärben",
+  "squad-ping-color-enabled.body": [
+    "Wenn du im Zug spielst, werden die Pings deines Zuges – auch deine eigenen – in der gewählten Farbe angezeigt, auf der Minimap und in der Spielwelt.\n",
+    "Pings aller anderen Spieler bleiben im normalen Gelb. Spielst du ohne Zug, wird nichts eingefärbt. Änderungen gelten ab dem nächsten Ping, auch im Gefecht."
+  ],
+  "squad-ping-color.header": "Farbe der Zug-Pings",
+  "squad-ping-color.body": "Standard ist ein helles Aqua zwischen Cyan und Blau. Der helle Kern des Markers bleibt weiß, nur der farbige Schein ändert sich."
 }
