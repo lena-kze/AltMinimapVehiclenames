@@ -37,6 +37,11 @@ BASE_PING_COLOR = (224, 118, 10)
 
 _FLASH_METHOD = 'setPingColorMatrix'
 
+# Vorerst abgeschaltet: Die mit FFDec neu kompilierten Flash-Dateien liessen
+# den Client im Gefecht abstuerzen (Access Violation ca. 30 s nach Kampfstart).
+# Erst wieder einschalten, wenn die SWFs sicher funktionieren.
+FEATURE_AVAILABLE = False
+
 _MinimapPlugin = None
 _MarkersPlugin = None
 _orig_minimapAdd = None
@@ -243,6 +248,8 @@ def _onBattleEnter():
 
 
 def init():
+    if not FEATURE_AVAILABLE:
+        return
     # Der Patch bleibt bis fini() bestehen (nicht beim Kampfende entfernen):
     # Die Plugins melden in stop() genau den Handler ab, den sie in start()
     # registriert haben. Ein zwischendurch entfernter Patch wuerde dazu fuehren,

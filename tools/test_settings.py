@@ -454,6 +454,8 @@ check("Template enabled default True", modal["enabled"] is True)
 def dropdown_names():
     return [p.get("varName") for p in modal["column1"] if p.get("type") == "Dropdown"]
 
+from altminimapvehiclenames.core import ping_colors as _pc
+_pingAvailable = _pc.FEATURE_AVAILABLE
 check("Dropdowns vorhanden", sorted(dropdown_names()) ==
       sorted(["enemy-names", "ally-names", "squad-names",
               "squad-names-no-alt", "squad-names-alt",
@@ -461,11 +463,11 @@ check("Dropdowns vorhanden", sorted(dropdown_names()) ==
 check("Platoon-Markierungen vorhanden",
       sorted(p.get("varName") for p in modal["column1"] if p.get("type") == "CheckBox")
       == sorted(["enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space",
-          "enemy-squad-number-normal-size", "enemy-squad-star-only", "mark-enemy-squads",
-          "squad-ping-color-enabled"]))
-check("Ping-Farbwaehler vorhanden",
+          "enemy-squad-number-normal-size", "enemy-squad-star-only", "mark-enemy-squads"]
+          + (["squad-ping-color-enabled"] if _pingAvailable else [])))
+check("Ping-Farbwaehler nur bei verfuegbarem Feature",
       sorted(p.get("varName") for p in modal["column1"] if p.get("type") == "ColorChoice")
-      == ["squad-ping-color"])
+      == (["squad-ping-color"] if _pingAvailable else []))
 check("Sternposition-Dropdown vorhanden",
        [p.get("varName") for p in modal["column1"] if p.get("type") == "Dropdown"].count("enemy-squad-star-position") == 1)
 check("Gegner-Zug-Markierung: Stern und Zugnummer",

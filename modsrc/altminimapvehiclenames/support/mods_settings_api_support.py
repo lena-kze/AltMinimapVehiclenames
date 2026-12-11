@@ -16,7 +16,7 @@ modDisplayName = 'AltMinimapVehiclenames'
 def registerSoftDependencySupport():
     template = {'modDisplayName': (modDisplayName), 
        'enabled': (g_configParams.enabled.defaultMsaValue), 
-       'column1': (_createTeamSettingsPart() + _endSection() + _createPingSettingsPart() + _endSection() + _createCreditsPart())}
+       'column1': (_createTeamSettingsPart() + _endSection() + _createPingSettingsPartIfAvailable() + _createCreditsPart())}
     g_modsSettingsApi.setModTemplate(modLinkage, template, onModSettingsChanged)
 
 
@@ -82,6 +82,13 @@ def _createTeamSettingsPart():
       g_configParams.enemySquadMarkerSpace.renderParam(
           header=Tr.ENEMY_SQUAD_MARKER_SPACE_HEADER,
           body=Tr.ENEMY_SQUAD_MARKER_SPACE_BODY)]
+
+
+def _createPingSettingsPartIfAvailable():
+    from altminimapvehiclenames.core import ping_colors
+    if not ping_colors.FEATURE_AVAILABLE:
+        return []
+    return _createPingSettingsPart() + _endSection()
 
 
 def _createPingSettingsPart():

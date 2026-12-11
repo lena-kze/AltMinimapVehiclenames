@@ -171,6 +171,8 @@ sys.modules["gui.Scaleform.daapi.view.battle.shared.markers2d.plugins"] = _t.Sim
 
 ns = {"__name__": "ping_colors_under_test"}
 exec(compile(open(SRC, encoding="utf-8").read(), SRC, "exec"), ns)
+check("Feature ist vorerst abgeschaltet (Flash-Absturz)", ns["FEATURE_AVAILABLE"] is False)
+ns["FEATURE_AVAILABLE"] = True  # Logik trotzdem testen
 
 
 def apply(matrix, color):
