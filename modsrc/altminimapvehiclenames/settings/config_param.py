@@ -77,6 +77,8 @@ class ConfigParams(object):
             'enemy-squad-marker-space'], defaultValue=False, disabledValue=False)
         self.squadPingColorEnabled = BooleanParam([
             'squad-ping-color-enabled'], defaultValue=True, disabledValue=False)
+        self.squadReadyButton = BooleanParam([
+            'squad-ready-button'], defaultValue=True, disabledValue=False)
 
     @staticmethod
     def items():

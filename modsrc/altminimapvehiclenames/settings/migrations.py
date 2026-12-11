@@ -16,7 +16,8 @@ class ConfigVersion(object):
     V7 = 7
     V8 = 8
     V9 = 9
-    CURRENT = V9
+    V10 = 10
+    CURRENT = V10
 
 
 def _migrateV1ToV2(configDict):
@@ -59,6 +60,11 @@ def _migrateV8ToV9(configDict):
     configDict.setdefault('squad-ping-color-enabled', True)
 
 
+def _migrateV9ToV10(configDict):
+    # V10: "Bereit"-Button oben in der Garage fuer den Zugfuehrer.
+    configDict.setdefault('squad-ready-button', True)
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -67,6 +73,7 @@ _MIGRATIONS = {
     ConfigVersion.V7: _migrateV6ToV7,
     ConfigVersion.V8: _migrateV7ToV8,
     ConfigVersion.V9: _migrateV8ToV9,
+    ConfigVersion.V10: _migrateV9ToV10,
 }
 
 

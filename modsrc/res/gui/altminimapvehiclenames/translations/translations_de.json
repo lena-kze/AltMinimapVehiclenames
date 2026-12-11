@@ -93,5 +93,11 @@
   "squad-ping-color-enabled.body": [
     "Wenn du im Zug spielst, werden die Pings deines Zuges – auch deine eigenen – in Aqua-Blau angezeigt, auf der Minimap und in der Spielwelt.\n",
     "Pings aller anderen Spieler bleiben im normalen Gelb. Spielst du ohne Zug, wird nichts eingefärbt. Änderungen gelten ab dem nächsten Ping, auch im Gefecht."
+  ],
+  "ready-settings.label": "Bereit-Button im Zug",
+  "squad-ready-button.header": "„Bereit“ oben im Gefechts-Button",
+  "squad-ready-button.body": [
+    "Bist du Zugführer und noch nicht bereit, zeigt der große Button oben in der Garage „Bereit!“ statt eines ausgegrauten „Gefecht!“. Ein Klick setzt dich nur auf bereit, das Gefecht startet dabei nicht.\n",
+    "Sobald du bereit bist, wird daraus wieder der normale „Gefecht!“-Button. Als Zugmitglied und ohne Zug ändert sich nichts."
   ]
 }

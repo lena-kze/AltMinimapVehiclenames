@@ -92,7 +92,13 @@ CONFIG_TEMPLATE = '''{
     // default yellow. Without a platoon nothing is recolored.
     "squad-ping-color-enabled": %(squad-ping-color-enabled)s,
 
+    // Valid values: true/false (default: true)
+    // Garage: As platoon commander who is not ready yet, the big button at the
+    // top shows "Ready" instead of a greyed out "Battle". Clicking it only sets
+    // you ready (no battle start). Once you are ready it shows "Battle" again.
+    "squad-ready-button": %(squad-ready-button)s,
+
     // DO NOT touch "__version__" field
-    "__version__": 9
+    "__version__": 10
 }
 '''

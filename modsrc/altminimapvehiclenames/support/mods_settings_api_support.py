@@ -16,7 +16,7 @@ modDisplayName = 'AltMinimapVehiclenames'
 def registerSoftDependencySupport():
     template = {'modDisplayName': (modDisplayName), 
        'enabled': (g_configParams.enabled.defaultMsaValue), 
-       'column1': (_createTeamSettingsPart() + _endSection() + _createPingSettingsPart() + _endSection() + _createCreditsPart())}
+       'column1': (_createTeamSettingsPart() + _endSection() + _createPingSettingsPart() + _endSection() + _createReadySettingsPart() + _endSection() + _createCreditsPart())}
     g_modsSettingsApi.setModTemplate(modLinkage, template, onModSettingsChanged)
 
 
@@ -87,6 +87,11 @@ def _createTeamSettingsPart():
 def _createPingSettingsPart():
     return [{'type': 'Label', 'text': (Tr.PING_SETTINGS_LABEL)}] + _emptyLine(2) + [
      g_configParams.squadPingColorEnabled.renderParam(header=Tr.SQUAD_PING_COLOR_ENABLED_HEADER, body=Tr.SQUAD_PING_COLOR_ENABLED_BODY)]
+
+
+def _createReadySettingsPart():
+    return [{'type': 'Label', 'text': (Tr.READY_SETTINGS_LABEL)}] + _emptyLine(2) + [
+     g_configParams.squadReadyButton.renderParam(header=Tr.SQUAD_READY_BUTTON_HEADER, body=Tr.SQUAD_READY_BUTTON_BODY)]
 
 
 def _createCreditsPart():
