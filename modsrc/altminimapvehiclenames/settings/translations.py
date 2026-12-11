@@ -142,8 +142,6 @@ class Tr(object):
     PING_SETTINGS_LABEL = TranslationElement('ping-settings.label')
     SQUAD_PING_COLOR_ENABLED_HEADER = TranslationElement('squad-ping-color-enabled.header')
     SQUAD_PING_COLOR_ENABLED_BODY = TranslationElement('squad-ping-color-enabled.body')
-    SQUAD_PING_COLOR_HEADER = TranslationElement('squad-ping-color.header')
-    SQUAD_PING_COLOR_BODY = TranslationElement('squad-ping-color.body')
     OPTION_SHOW_ON_ALT =TranslationElement('option.show-on-alt')
     OPTION_HIDE_ON_ALT = TranslationElement('option.hide-on-alt')
     OPTION_ALWAYS = TranslationElement('option.always')

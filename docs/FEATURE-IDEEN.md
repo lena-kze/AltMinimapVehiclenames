@@ -4,8 +4,9 @@ Gesammelte Ideen für den Minimap-Mod, die noch umgesetzt werden sollen.
 
 ## Minimap-Pings anders färben (notiert am 10.12.2026)
 
-**Status:** umgesetzt in 1.3.0 (10.12.2026), im Spiel noch nicht getestet. Details siehe Abschnitt
-"Umsetzung" unten. Vorschau: `docs/ping-farben-vorschau.png`.
+**Status:** 1.3.0 (10.12.2026) stürzte im Gefecht ab und wurde nie veröffentlicht, 1.3.1 ohne Ping-Farben.
+Neu umgesetzt in 1.3.2 (11.12.2026) mit fest eingebauter blauer Variante, Details siehe "Umsetzung" unten.
+Vorschau: `docs/ping-farben-vorschau.png`.
 
 **Worum es geht:**
 Wenn man auf die Minimap klickt, wird ein Ping gesetzt (das Dreieck). Diese Pings sollen
@@ -44,48 +45,58 @@ auf einen Blick sieht, welcher Ping von einem selbst kommt und welcher von den V
 - Wie wird die Einstellung im Gefecht geändert: Hotkey, Klick mit Modifier-Taste oder ein kleines Menü?
 - Passt das zur bestehenden Anzeige der Zahlen auf der Minimap (gleiches Config-System nutzen)?
 
-### Umsetzung (1.3.0)
+### Was mit 1.3.0 schiefging (11.12.2026)
+
+1.3.0 brachte zwei SWFs mit, in denen die Klassen `MarkAttentionEntryUI` und `AttentionMarkerUI` mit dem
+experimentellen AS3-Compiler von FFDec neu übersetzt waren (neue Methode `setPingColorMatrix`). Der Client
+stürzte damit zweimal ca. 30 s nach Kampfstart hart ab (Access Violation `0xC0000005`, kein Python-Fehler).
+Seit September gab es vorher keinen einzigen Absturz im Log. Konsequenz: **Kein neu kompiliertes
+ActionScript mehr.** Die Lösung unten verändert nur die Zeitleiste der Grafik.
+
+### Umsetzung (1.3.2)
 
 **Wo die Pings entstehen (Client 2.4.2.1):**
 - Linksklick auf die Minimap sendet `ATTENTION_TO_POSITION`. Der Client meldet jeden Ping über
   `feedback.onStaticMarkerAdded(areaID, creatorID, ...)` an zwei Plugins:
   - Minimap: `minimap/plugins.py` → `AreaStaticMarkerPlugin.__addStaticMarker` → Flash-Symbol
-    `MarkAttentionEntryUI` (in `gui/flash/minimapEntriesLibrary.swf`)
+    `MarkAttentionEntryUI` (in `gui/flash/minimapEntriesLibrary.swf`, Kinder `animation` und `reply`)
   - Spielwelt: `markers2d/plugins.py` → `AreaStaticMarkerPlugin.__onStaticMarkerAdded` → Flash-Symbol
-    `AttentionMarkerUI` (in `gui/flash/battleStaticMarkers.swf`, mit Lichtstreifen `locationLineElement`)
+    `AttentionMarkerUI` (in `gui/flash/battleStaticMarkers.swf`, Kinder `marker` und `greenPoint`)
+- Nur diese beiden Stellen erzeugen die Symbole.
 - `creatorID` ist die Fahrzeug-ID des Absenders. `arenaDP.isSquadMan(creatorID)` ist nur wahr, wenn der
   Absender im **eigenen** Zug ist (auch für die eigenen Pings, aber nur, solange man selbst im Zug spielt).
 
-**Regel (Wunsch vom 10.12.2026):** Nur Pings des eigenen Zuges werden eingefärbt, deine eigenen
-eingeschlossen. Alle anderen Spieler, auch fremde Züge, bleiben im normalen Gelb. Solo wird nichts eingefärbt.
+**Regel:** Nur Pings des eigenen Zuges werden blau, deine eigenen eingeschlossen. Alle anderen Spieler,
+auch fremde Züge, bleiben im normalen Gelb. Solo wird nichts eingefärbt.
 
-**Farbe:** Beide Grafiken haben einen orangen Glow (gemessen ca. `#E0760A`) mit weißem Kern. Statt neue
-Texturen zu malen, bekommen beide Flash-Klassen die Methode `setPingColorMatrix(Array)`, die einen
-`ColorMatrixFilter` setzt. Python berechnet die Matrix (`core/ping_colors.py`) so, dass das Original-Orange
-exakt die Wunschfarbe wird und Weiß weiß bleibt (Kern, Spielername). Dadurch funktioniert jede Farbe aus
-dem Farbwähler.
+**Fest eingebaute blaue Variante:** `tools/build_ping_swfs.py` liest die Original-SWFs aus den
+`gui-part*.pkg` und hängt beiden Symbolen ein **zweites Bild** an: dieselben Grafik-Objekte, nur mit einem
+`ColorMatrixFilter` im Zeitleisten-Tag (PlaceObject3). Die Matrix bildet das Original-Orange (`#E0760A`)
+exakt auf Aqua-Blau `#2EC4FF` ab, Weiß bleibt Weiß, Schwarz bleibt Schwarz. Das Skript prüft, dass außer
+diesen zwei Symbolen nichts geändert ist (alle DoABC-Tags byte-gleich, Bild 1 unverändert).
 
-**Einstellungen (Garage, ModsSettingsAPI, Abschnitt "Ping-Farbe im Zug"):**
-- "Zug-Pings einfärben" (an/aus, Standard an)
-- "Farbe der Zug-Pings" (Farbwähler, Standard `#2EC4FF`)
-- Gilt für Minimap und Spielwelt. Änderungen gelten ab dem nächsten Ping, also auch mitten im Gefecht.
+**Umschalten zur Laufzeit:** `core/ping_colors.py` ruft nach dem Original-Handler die eingebaute
+Flash-Methode `gotoAndStop(1)` (gelb) oder `gotoAndStop(2)` (blau) auf. **Jeder** Attention-Ping wird
+gestoppt, auch die gelben und auch bei ausgeschaltetem Feature, sonst würde die Zeitleiste zwischen beiden
+Bildern wechseln. Fehler beim Ermitteln des Zuges führen deshalb immer zu Bild 1.
+
+**Einstellungen (Garage, ModsSettingsAPI, Abschnitt "Zug-Pings in Blau"):**
+- "Zug-Pings blau anzeigen" (an/aus, Standard an). Kein Farbwähler, die Farbe ist fest eingebaut.
+- Änderungen gelten ab dem nächsten Ping, also auch mitten im Gefecht.
 
 **Alles steckt in der Mod:** Die Spieldateien (`res/packages/*.pkg`) werden nicht verändert. Die .wotmod
 bringt eigene Kopien der zwei SWFs mit, die der Client beim Laden der Mod statt der Originale nutzt.
 Mod entfernen = Originalzustand.
 
 **Dateien:**
-- `modsrc/altminimapvehiclenames/core/ping_colors.py`: Patch + Farbmatrix
-- `src/flash_patches/*.as`: die beiden geänderten AS3-Klassen
-- `modsrc/res/gui/flash/*.swf`: gepatchte SWFs (werden mit in die .wotmod gepackt)
-- `tools/patch_ping_swfs.ps1`: erzeugt die SWFs nach einem WoT-Update neu (FFDec nötig)
+- `modsrc/altminimapvehiclenames/core/ping_colors.py`: Patch + Bildwahl
+- `modsrc/res/gui/flash/*.swf`: SWFs mit blauem zweiten Bild (werden mit in die .wotmod gepackt)
+- `tools/build_ping_swfs.py` + `tools/swf_tags.py`: erzeugen die SWFs (kein FFDec nötig)
 - `tools/test_ping_colors.py`: Tests
 
-**Wichtig nach WoT-Updates:** Die mitgelieferten SWFs ersetzen die Originale des Clients. Nach einem
-Client-Update `tools\patch_ping_swfs.ps1` ausführen und neu bauen, sonst können veraltete SWFs mitkommen.
+**Testversion:** In `ping_colors.py` `TEST_OWN_PINGS_BLUE = True` setzen und bauen: Dann werden auch eigene
+Solo-Pings blau (zum Prüfen im Trainingsraum). Für Releases immer `False` (ein Test prüft das).
 
-**Noch im Spiel zu prüfen:**
-- Werden beide Marker eingefärbt (Minimap-Dreieck und Beacon mit Lichtstreifen)?
-- Im Zug: Sind deine Pings und die deiner Zugmitglieder blau, alle anderen gelb? Solo: alles gelb?
-- Bleibt der Ping beim Antworten (Reply) und am Bildschirmrand (Off-Screen) korrekt?
-- `python.log`: `[AltMinimapVehiclenames] Ping-Farben aktiv.` beim Kampfstart.
+**Wichtig nach WoT-Updates:** Die mitgelieferten SWFs ersetzen die Originale des Clients. Nach einem
+Client-Update `py -3 tools\build_ping_swfs.py` ausführen und neu bauen, sonst können veraltete SWFs
+mitkommen. Das Skript bricht ab, wenn sich der Aufbau der Symbole geändert hat.

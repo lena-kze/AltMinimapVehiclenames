@@ -57,7 +57,6 @@ def _params():
     return _t.SimpleNamespace(
         enabled=_FakeParam(True, disabledValue=False),
         squadPingColorEnabled=_FakeParam(True, disabledValue=False),
-        squadPingColor=_FakeParam((46, 196, 255)),
     )
 
 
@@ -97,6 +96,9 @@ class FakeArenaDP(object):
 
     def isSquadMan(self, vehicleID):
         return vehicleID in self.ownSquad
+
+    def getPlayerVehicleID(self):
+        return OWN_VEHICLE_ID
 
 
 ARENA = {"dp": FakeArenaDP([OWN_VEHICLE_ID, SQUAD_MATE_ID])}
@@ -171,29 +173,8 @@ sys.modules["gui.Scaleform.daapi.view.battle.shared.markers2d.plugins"] = _t.Sim
 
 ns = {"__name__": "ping_colors_under_test"}
 exec(compile(open(SRC, encoding="utf-8").read(), SRC, "exec"), ns)
-check("Feature ist vorerst abgeschaltet (Flash-Absturz)", ns["FEATURE_AVAILABLE"] is False)
-ns["FEATURE_AVAILABLE"] = True  # Logik trotzdem testen
-
-
-def apply(matrix, color):
-    return tuple(round(matrix[r * 5] * color[0] + matrix[r * 5 + 1] * color[1] + matrix[r * 5 + 2] * color[2])
-                 for r in range(3))
-
-
-# --- Farbmatrix ---------------------------------------------------------------
-build = ns["buildPingColorMatrix"]
-base = ns["BASE_PING_COLOR"]
-m = build((46, 196, 255))
-check("Matrix hat 20 Werte", len(m) == 20)
-check("Orange wird zur Zielfarbe", apply(m, base) == (46, 196, 255))
-check("Weiss bleibt Weiss", apply(m, (255, 255, 255)) == (255, 255, 255))
-check("Schwarz bleibt Schwarz", apply(m, (0, 0, 0)) == (0, 0, 0))
-check("Alpha-Zeile unveraendert", m[15:] == [0.0, 0.0, 0.0, 1.0, 0.0])
-ident = build(base)
-check("Zielfarbe = Original ergibt Einheitsmatrix",
-      all(abs(ident[r * 5 + c] - (1.0 if r == c else 0.0)) < 1e-4 for r in range(3) for c in range(3)))
-for color in ((255, 0, 0), (0, 255, 0), (176, 110, 255), (128, 128, 128)):
-    check("Beliebige Farbe %s wird getroffen" % (color,), apply(build(color), base) == color)
+check("Bild-Umschaltung: gelb = 1, Zug = 2", ns["NORMAL_FRAME"] == 1 and ns["SQUAD_FRAME"] == 2)
+check("Nur eingebaute Flash-Methode", ns["_FLASH_METHOD"] == "gotoAndStop")
 
 # --- Patch + Auswahl je Ping ------------------------------------------------------
 orig_mm = MinimapPlugin._AreaStaticMarkerPlugin__addStaticMarker
@@ -202,7 +183,6 @@ ns["applyPatch"]()
 check("Minimap-Handler gepatcht", MinimapPlugin._AreaStaticMarkerPlugin__addStaticMarker is not orig_mm)
 check("3D-Handler gepatcht", MarkersPlugin._AreaStaticMarkerPlugin__onStaticMarkerAdded is not orig_mk)
 
-squad_matrix = build((46, 196, 255))
 
 
 def ping(areaID, creatorID, subtype=ATTENTION):
@@ -212,45 +192,62 @@ def ping(areaID, creatorID, subtype=ATTENTION):
     return mm, mk
 
 
+def frames(mm, mk, areaID, frame):
+    return (mm.invoked == [(1000 + areaID, "gotoAndStop", (frame,))]
+            and mk.invoked == [(2000 + areaID, "gotoAndStop", (frame,))])
+
+
 mm, mk = ping(1, OWN_VEHICLE_ID)
-check("Im Zug: eigener Ping auf der Minimap eingefaerbt", mm.invoked == [(1001, "setPingColorMatrix", (squad_matrix,))])
-check("Im Zug: eigener Ping in der Spielwelt eingefaerbt", mk.invoked == [(2001, "setPingColorMatrix", (squad_matrix,))])
+check("Im Zug: eigener Ping blau (Minimap + Spielwelt)", frames(mm, mk, 1, 2))
 
 mm, mk = ping(2, SQUAD_MATE_ID)
-check("Ping eines Zugmitglieds (Minimap) eingefaerbt", mm.invoked == [(1002, "setPingColorMatrix", (squad_matrix,))])
-check("Ping eines Zugmitglieds (Spielwelt) eingefaerbt", mk.invoked == [(2002, "setPingColorMatrix", (squad_matrix,))])
+check("Ping eines Zugmitglieds blau", frames(mm, mk, 2, 2))
 
 mm, mk = ping(3, OTHER_ALLY_ID)
-check("Normaler Verbuendeter bleibt gelb", mm.invoked == [] and mk.invoked == [])
+check("Normaler Verbuendeter: gelb und gestoppt", frames(mm, mk, 3, 1))
 check("Original-Handler laeuft trotzdem", 3 in mm._entries and 3 in mk._markers)
 
 mm, mk = ping(4, FOREIGN_SQUAD_ID)
-check("Fremder Zug bleibt gelb", mm.invoked == [] and mk.invoked == [])
+check("Fremder Zug: gelb", frames(mm, mk, 4, 1))
 
 ARENA["dp"] = FakeArenaDP([])
 mm, mk = ping(5, OWN_VEHICLE_ID)
-check("Solo: eigener Ping bleibt gelb", mm.invoked == [] and mk.invoked == [])
+check("Solo: eigener Ping gelb", frames(mm, mk, 5, 1))
 ARENA["dp"] = None
 mm, mk = ping(6, OWN_VEHICLE_ID)
-check("Ohne ArenaDP: nichts wird eingefaerbt, kein Absturz", mm.invoked == [] and mk.invoked == [] and 6 in mm._entries)
+check("Ohne ArenaDP: gelb, kein Absturz", frames(mm, mk, 6, 1) and 6 in mm._entries)
 ARENA["dp"] = FakeArenaDP([OWN_VEHICLE_ID, SQUAD_MATE_ID])
 
 mm, mk = ping(7, OWN_VEHICLE_ID, GOING_TO)
-check("Andere Ping-Arten (Rechtsklick) bleiben unveraendert", mm.invoked == [] and mk.invoked == [])
+check("Andere Ping-Arten (Rechtsklick) werden nicht angefasst", mm.invoked == [] and mk.invoked == [])
 
 g_configParams.squadPingColorEnabled.value = False
 mm, mk = ping(8, SQUAD_MATE_ID)
-check("Feature aus: Zug-Pings bleiben gelb", mm.invoked == [] and mk.invoked == [])
+check("Feature aus: Zug-Pings gelb, aber gestoppt", frames(mm, mk, 8, 1))
 g_configParams.squadPingColorEnabled.value = True
 
 g_configParams.enabled.value = False
 mm, mk = ping(9, OWN_VEHICLE_ID)
-check("Mod global aus: nichts wird eingefaerbt", mm.invoked == [] and mk.invoked == [])
+check("Mod global aus: gelb, aber gestoppt", frames(mm, mk, 9, 1))
 g_configParams.enabled.value = True
 
-g_configParams.squadPingColor.value = (255, 0, 0)
+_savedDP = FakeSessionProvider.getArenaDP
+def _boom(self):
+    raise RuntimeError("kaputt")
+FakeSessionProvider.getArenaDP = _boom
 mm, mk = ping(10, OWN_VEHICLE_ID)
-check("Farbwechsel im Gefecht gilt fuer neue Pings", mm.invoked == [(1010, "setPingColorMatrix", (build((255, 0, 0)),))])
+check("Fehler im ArenaDP: Ping trotzdem gestoppt (kein Flackern)", frames(mm, mk, 10, 1))
+FakeSessionProvider.getArenaDP = _savedDP
+
+check("Test-Schalter ist im Release aus", ns["TEST_OWN_PINGS_BLUE"] is False)
+ns["TEST_OWN_PINGS_BLUE"] = True
+ARENA["dp"] = FakeArenaDP([])
+mm, mk = ping(11, OWN_VEHICLE_ID)
+check("Test-Build: eigener Solo-Ping blau", frames(mm, mk, 11, 2))
+mm, mk = ping(12, OTHER_ALLY_ID)
+check("Test-Build: andere bleiben gelb", frames(mm, mk, 12, 1))
+ns["TEST_OWN_PINGS_BLUE"] = False
+ARENA["dp"] = FakeArenaDP([OWN_VEHICLE_ID, SQUAD_MATE_ID])
 
 ns["removePatch"]()
 check("Minimap-Handler wiederhergestellt", MinimapPlugin._AreaStaticMarkerPlugin__addStaticMarker is orig_mm)

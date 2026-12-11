@@ -179,8 +179,8 @@ check("Params registriert",
                             "enemy-squad-star-only", "enemy-squad-star-position",
                             "mark-enemy-squads",
                             "squad-names", "squad-names-alt", "squad-names-no-alt",
-                            "squad-ping-color-enabled", "squad-ping-color"]))
-check("squad-ping-color default Aqua", tuple(g_configParams.squadPingColor.defaultValue) == (46, 196, 255))
+                            "squad-ping-color-enabled"]))
+check("Kein Farbwaehler mehr (feste blaue Variante)", not hasattr(g_configParams, "squadPingColor"))
 check("squad-ping-color-enabled default True", g_configParams.squadPingColorEnabled.defaultValue is True)
 check("enemy-names default", same(g_configParams.enemyNames.defaultValue, "hide-on-alt"))
 check("ally-names default", same(g_configParams.allyNames.defaultValue, "show-on-alt"))
@@ -268,8 +268,8 @@ g_configParams.enabled.jsonValue = True
 # 4) CONFIG_TEMPLATE: Platzhalter vollstaendig, JSON parsebar
 # ----------------------------------------------------------------------
 default_tokens = settings_mod.getDefaultConfigTokens()
-check("getDefaultConfigTokens: alle 14 Tokens",
-      sorted(default_tokens) == sorted(["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space", "enemy-squad-number-normal-size", "enemy-squad-star-only", "enemy-squad-star-position", "mark-enemy-squads", "squad-names", "squad-names-alt", "squad-names-no-alt", "squad-ping-color-enabled", "squad-ping-color"]))
+check("getDefaultConfigTokens: alle 13 Tokens",
+      sorted(default_tokens) == sorted(["ally-names", "enabled", "enemy-names", "enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space", "enemy-squad-number-normal-size", "enemy-squad-star-only", "enemy-squad-star-position", "mark-enemy-squads", "squad-names", "squad-names-alt", "squad-names-no-alt", "squad-ping-color-enabled"]))
 missing = re.findall(r'%\(([^)]*)\)s', CONFIG_TEMPLATE)
 check("Template-Platzhalter = Tokenliste", sorted(set(missing)) == sorted(default_tokens))
 rendered = CONFIG_TEMPLATE % default_tokens
@@ -311,9 +311,9 @@ check("Migration V1->V3: squad-names default -> always",
       d_legacy.get("squad-names") == "always")
 check("Migration V1->V9: __version__ = 9",
       d_legacy.get("__version__") == migrations.ConfigVersion.V9)
-check("Migration V8->V9: Zug-Ping-Farbe mit Standardwerten",
+check("Migration V8->V9: Zug-Pings blau standardmaessig an, kein Farbwert",
       d_legacy.get("squad-ping-color-enabled") is True
-      and list(d_legacy.get("squad-ping-color")) == [46, 196, 255])
+      and "squad-ping-color" not in d_legacy)
 check("Migration V1->V3: squad-names-no-alt/alt Standard",
       d_legacy.get("squad-names-no-alt") == "username"
        and d_legacy.get("squad-names-alt") == "vehicle")
@@ -454,8 +454,6 @@ check("Template enabled default True", modal["enabled"] is True)
 def dropdown_names():
     return [p.get("varName") for p in modal["column1"] if p.get("type") == "Dropdown"]
 
-from altminimapvehiclenames.core import ping_colors as _pc
-_pingAvailable = _pc.FEATURE_AVAILABLE
 check("Dropdowns vorhanden", sorted(dropdown_names()) ==
       sorted(["enemy-names", "ally-names", "squad-names",
               "squad-names-no-alt", "squad-names-alt",
@@ -464,10 +462,9 @@ check("Platoon-Markierungen vorhanden",
       sorted(p.get("varName") for p in modal["column1"] if p.get("type") == "CheckBox")
       == sorted(["enemy-squad-keep-visible-on-alt", "enemy-squad-marker-space",
           "enemy-squad-number-normal-size", "enemy-squad-star-only", "mark-enemy-squads"]
-          + (["squad-ping-color-enabled"] if _pingAvailable else [])))
-check("Ping-Farbwaehler nur bei verfuegbarem Feature",
-      sorted(p.get("varName") for p in modal["column1"] if p.get("type") == "ColorChoice")
-      == (["squad-ping-color"] if _pingAvailable else []))
+          + ["squad-ping-color-enabled"]))
+check("Kein Farbwaehler im Menue",
+      [p.get("varName") for p in modal["column1"] if p.get("type") == "ColorChoice"] == [])
 check("Sternposition-Dropdown vorhanden",
        [p.get("varName") for p in modal["column1"] if p.get("type") == "Dropdown"].count("enemy-squad-star-position") == 1)
 check("Gegner-Zug-Markierung: Stern und Zugnummer",
@@ -528,7 +525,7 @@ check("onConfigFileReload pusht alle Tokens",
                                       "enemy-squad-keep-visible-on-alt",
                                       "enemy-squad-number-normal-size",
                                       "enemy-squad-marker-space",
-                                      "squad-ping-color-enabled", "squad-ping-color",
+                                      "squad-ping-color-enabled",
                                       "enabled"]))
 check("onConfigFileReload enemy-names msa 1 (hide-on-alt)",
       pushed["enemy-names"] == 1)

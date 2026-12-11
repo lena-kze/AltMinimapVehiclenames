@@ -1,4 +1,4 @@
-# AltMinimapVehiclenames - Ping-Farben (Minimap-Marker + Beacon in der Spielwelt)
+# AltMinimapVehiclenames - Zug-Pings in Blau (Minimap-Marker + Beacon in der Spielwelt)
 #
 # Ablauf:
 #   Ein Klick auf die Minimap erzeugt den Chat-Befehl ATTENTION_TO_POSITION.
@@ -13,14 +13,14 @@
 #   Solo ist der Spieler kein Zugmitglied, dann wird nichts eingefaerbt.
 #   Pings aller anderen Spieler bleiben unveraendert (Original-Gelb).
 #
-#   Die Farbe selbst ist in den Flash-Grafiken eingebacken (oranger Glow mit
-#   weissem Kern). Die Spieldateien bleiben unangetastet: Die .wotmod bringt
-#   eigene Kopien von minimapEntriesLibrary.swf und battleStaticMarkers.swf
-#   mit, die der Client beim Laden der Mod statt der Originale verwendet.
-#   Sie ergaenzen beide Symbole nur um die Methode
-#   setPingColorMatrix(Array), die einen ColorMatrixFilter setzt. Die Matrix
-#   wird hier berechnet: Das Original-Orange wird exakt auf die Zielfarbe
-#   abgebildet, Weiss bleibt Weiss (Kern, Spielername), Schwarz bleibt Schwarz.
+#   Die blaue Variante steckt fertig in den mitgelieferten SWFs
+#   (tools/build_ping_swfs.py): Beide Symbole haben ein zweites Bild mit
+#   denselben Grafik-Objekten plus festem Farbfilter. ActionScript ist
+#   unveraendert. Hier wird nur mit der eingebauten Flash-Methode gotoAndStop
+#   das Bild gewaehlt. WICHTIG: Jeder Attention-Ping muss gestoppt werden
+#   (auch die gelben), sonst wuerde die Zeitleiste zwischen beiden Bildern
+#   wechseln. Der Patch ist deshalb immer aktiv, auch bei ausgeschaltetem
+#   Feature oder ausgeschalteter Mod.
 
 import logging
 
@@ -32,99 +32,18 @@ _logger = logging.getLogger(__name__)
 
 _TAG = '[AltMinimapVehiclenames] '
 
-# Gemessene Grundfarbe des orangen Glows in beiden Flash-Symbolen (RGB 0..255).
-BASE_PING_COLOR = (224, 118, 10)
+_FLASH_METHOD = 'gotoAndStop'
+NORMAL_FRAME = 1
+SQUAD_FRAME = 2
 
-_FLASH_METHOD = 'setPingColorMatrix'
-
-# Vorerst abgeschaltet: Die mit FFDec neu kompilierten Flash-Dateien liessen
-# den Client im Gefecht abstuerzen (Access Violation ca. 30 s nach Kampfstart).
-# Erst wieder einschalten, wenn die SWFs sicher funktionieren.
-FEATURE_AVAILABLE = False
+# Nur fuer Test-Builds auf True setzen: eigene Pings werden dann auch solo blau.
+TEST_OWN_PINGS_BLUE = False
 
 _MinimapPlugin = None
 _MarkersPlugin = None
 _orig_minimapAdd = None
 _orig_markersAdd = None
 _PATCHED = False
-_matrixCache = {}
-
-
-# ---------------------------------------------------------------------------
-# Farbmatrix
-# ---------------------------------------------------------------------------
-def _cross(a, b):
-    return (a[1] * b[2] - a[2] * b[1],
-            a[2] * b[0] - a[0] * b[2],
-            a[0] * b[1] - a[1] * b[0])
-
-
-def _columns(c0, c1, c2):
-    return [[c0[0], c1[0], c2[0]],
-            [c0[1], c1[1], c2[1]],
-            [c0[2], c1[2], c2[2]]]
-
-
-def _det3(m):
-    return (m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
-            - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
-            + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]))
-
-
-def _inv3(m):
-    det = _det3(m)
-    if abs(det) < 1e-9:
-        raise ValueError('Matrix nicht invertierbar')
-    inv = [[0.0] * 3 for _ in range(3)]
-    inv[0][0] = (m[1][1] * m[2][2] - m[1][2] * m[2][1]) / det
-    inv[0][1] = (m[0][2] * m[2][1] - m[0][1] * m[2][2]) / det
-    inv[0][2] = (m[0][1] * m[1][2] - m[0][2] * m[1][1]) / det
-    inv[1][0] = (m[1][2] * m[2][0] - m[1][0] * m[2][2]) / det
-    inv[1][1] = (m[0][0] * m[2][2] - m[0][2] * m[2][0]) / det
-    inv[1][2] = (m[0][2] * m[1][0] - m[0][0] * m[1][2]) / det
-    inv[2][0] = (m[1][0] * m[2][1] - m[1][1] * m[2][0]) / det
-    inv[2][1] = (m[0][1] * m[2][0] - m[0][0] * m[2][1]) / det
-    inv[2][2] = (m[0][0] * m[1][1] - m[0][1] * m[1][0]) / det
-    return inv
-
-
-def _mul3(a, b):
-    return [[sum(a[r][k] * b[k][c] for k in range(3)) for c in range(3)] for r in range(3)]
-
-
-def _normalize(color):
-    return tuple(max(0.0, min(255.0, float(channel))) / 255.0 for channel in color)
-
-
-def buildPingColorMatrix(targetColor, sourceColor=BASE_PING_COLOR):
-    """Liefert die 20 Werte fuer einen Flash-ColorMatrixFilter.
-
-    Lineare Abbildung mit drei Bedingungen:
-      Weiss          -> Weiss         (heller Kern und Texte bleiben hell)
-      Quellfarbe     -> Zielfarbe     (oranger Glow wird zur Wunschfarbe)
-      Weiss x Quelle -> Weiss x Ziel  (Farbebene dreht mit, Graustufen bleiben)
-    """
-    white = (1.0, 1.0, 1.0)
-    source = _normalize(sourceColor)
-    target = _normalize(targetColor)
-    sourceBasis = _columns(white, source, _cross(white, source))
-    targetBasis = _columns(white, target, _cross(white, target))
-    m = _mul3(targetBasis, _inv3(sourceBasis))
-    result = []
-    for row in m:
-        result.extend([round(value, 5) for value in row])
-        result.extend([0.0, 0.0])
-    result.extend([0.0, 0.0, 0.0, 1.0, 0.0])
-    return result
-
-
-def _matrixFor(color):
-    key = tuple(int(channel) for channel in color)
-    matrix = _matrixCache.get(key)
-    if matrix is None:
-        matrix = buildPingColorMatrix(key)
-        _matrixCache[key] = matrix
-    return matrix
 
 
 # ---------------------------------------------------------------------------
@@ -140,38 +59,42 @@ def _isAttentionPing(locationMarkerSubtype):
 
 
 def _arenaDP(plugin):
-    provider = getattr(plugin, 'sessionProvider', None)
-    if provider is None:
+    try:
+        provider = getattr(plugin, 'sessionProvider', None)
+        if provider is None:
+            return None
+        return provider.getArenaDP()
+    except Exception:
+        _logger.exception('%s ArenaDataProvider nicht verfuegbar', _TAG)
         return None
-    return provider.getArenaDP()
 
 
 def _isOwnSquadMember(arenaDP, vehicleID):
     if arenaDP is None or not vehicleID:
         return False
     try:
+        if TEST_OWN_PINGS_BLUE and vehicleID == arenaDP.getPlayerVehicleID():
+            return True
         return bool(arenaDP.isSquadMan(vehicleID))
     except Exception:
         _logger.exception('%s Zugzugehoerigkeit nicht ermittelbar', _TAG)
         return False
 
 
-def pingColorMatrixFor(arenaDP, creatorID, locationMarkerSubtype):
-    """Farbmatrix fuer einen Ping oder None (Originalfarbe behalten).
+def pingFrameFor(arenaDP, creatorID, locationMarkerSubtype):
+    """Bild fuer einen Ping: SQUAD_FRAME, NORMAL_FRAME oder None (kein Attention-Ping).
 
-    Eingefaerbt wird nur ein Attention-Ping (Linksklick auf die Minimap) eines
+    Blau wird nur ein Attention-Ping (Linksklick auf die Minimap) eines
     Mitglieds des eigenen Zuges, einschliesslich der eigenen Pings. Ohne Zug
     liefert isSquadMan auch fuer das eigene Fahrzeug False.
     """
-    if not g_configParams.enabled():
-        return None
-    if not g_configParams.squadPingColorEnabled():
-        return None
     if not _isAttentionPing(locationMarkerSubtype):
         return None
+    if not g_configParams.enabled() or not g_configParams.squadPingColorEnabled():
+        return NORMAL_FRAME
     if not _isOwnSquadMember(arenaDP, creatorID):
-        return None
-    return _matrixFor(g_configParams.squadPingColor())
+        return NORMAL_FRAME
+    return SQUAD_FRAME
 
 
 # ---------------------------------------------------------------------------
@@ -180,25 +103,25 @@ def pingColorMatrixFor(arenaDP, creatorID, locationMarkerSubtype):
 def _patched_minimapAdd(self, areaID, creatorID, position, locationMarkerSubtype, markerText='', numberOfReplies=0, isTargetForPlayer=False):
     _orig_minimapAdd(self, areaID, creatorID, position, locationMarkerSubtype, markerText, numberOfReplies, isTargetForPlayer)
     try:
-        matrix = pingColorMatrixFor(_arenaDP(self), creatorID, locationMarkerSubtype)
+        frame = pingFrameFor(_arenaDP(self), creatorID, locationMarkerSubtype)
         entries = getattr(self, '_entries', None)
-        if matrix is None or not entries or areaID not in entries:
+        if frame is None or not entries or areaID not in entries:
             return
-        self._invoke(entries[areaID].getID(), _FLASH_METHOD, matrix)
+        self._invoke(entries[areaID].getID(), _FLASH_METHOD, frame)
     except Exception:
-        _logger.exception('%s Fehler beim Einfaerben des Minimap-Pings', _TAG)
+        _logger.exception('%s Fehler beim Umschalten des Minimap-Pings', _TAG)
 
 
 def _patched_markersAdd(self, areaID, creatorID, position, locationMarkerSubtype, markerText='', numberOfReplies=0, isTargetForPlayer=False):
     _orig_markersAdd(self, areaID, creatorID, position, locationMarkerSubtype, markerText, numberOfReplies, isTargetForPlayer)
     try:
-        matrix = pingColorMatrixFor(_arenaDP(self), creatorID, locationMarkerSubtype)
+        frame = pingFrameFor(_arenaDP(self), creatorID, locationMarkerSubtype)
         markers = getattr(self, '_markers', None)
-        if matrix is None or not markers or areaID not in markers:
+        if frame is None or not markers or areaID not in markers:
             return
-        self._invokeMarker(markers[areaID].getMarkerID(), _FLASH_METHOD, matrix)
+        self._invokeMarker(markers[areaID].getMarkerID(), _FLASH_METHOD, frame)
     except Exception:
-        _logger.exception('%s Fehler beim Einfaerben des Ping-Beacons', _TAG)
+        _logger.exception('%s Fehler beim Umschalten des Ping-Beacons', _TAG)
 
 
 def _importPlugins():
@@ -222,7 +145,7 @@ def applyPatch():
     minimapCls._AreaStaticMarkerPlugin__addStaticMarker = _patched_minimapAdd
     markersCls._AreaStaticMarkerPlugin__onStaticMarkerAdded = _patched_markersAdd
     _PATCHED = True
-    _logger.info(_TAG + 'Ping-Farben aktiv.')
+    _logger.info(_TAG + 'Zug-Pings aktiv.')
 
 
 def removePatch():
@@ -237,7 +160,7 @@ def removePatch():
         markersCls._AreaStaticMarkerPlugin__onStaticMarkerAdded = _orig_markersAdd
         _orig_markersAdd = None
     _PATCHED = False
-    _logger.info(_TAG + 'Ping-Farben entfernt.')
+    _logger.info(_TAG + 'Zug-Pings entfernt.')
 
 
 def _onBattleEnter():
@@ -248,8 +171,6 @@ def _onBattleEnter():
 
 
 def init():
-    if not FEATURE_AVAILABLE:
-        return
     # Der Patch bleibt bis fini() bestehen (nicht beim Kampfende entfernen):
     # Die Plugins melden in stop() genau den Handler ab, den sie in start()
     # registriert haben. Ein zwischendurch entfernter Patch wuerde dazu fuehren,

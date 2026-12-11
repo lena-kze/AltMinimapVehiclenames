@@ -55,9 +55,8 @@ def _migrateV7ToV8(configDict):
 
 
 def _migrateV8ToV9(configDict):
-    # V9: Ping-Farbe fuer den eigenen Zug.
+    # V9: Pings des eigenen Zuges in Blau (fest eingebaute Variante).
     configDict.setdefault('squad-ping-color-enabled', True)
-    configDict.setdefault('squad-ping-color', [46, 196, 255])
 
 
 _MIGRATIONS = {

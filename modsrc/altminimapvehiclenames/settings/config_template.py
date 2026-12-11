@@ -87,14 +87,10 @@ CONFIG_TEMPLATE = '''{
 
     // Valid values: true/false (default: true)
     // While you play in a platoon, pings (left click on the minimap) of your
-    // own platoon - including your own - are shown in the color below, on
-    // the minimap and in the battle world. Pings of all other players keep
-    // the default yellow. Without a platoon nothing is recolored.
+    // own platoon - including your own - are shown in aqua blue, on the
+    // minimap and in the battle world. Pings of all other players keep the
+    // default yellow. Without a platoon nothing is recolored.
     "squad-ping-color-enabled": %(squad-ping-color-enabled)s,
-
-    // Valid values: [red, green, blue], each 0-255 (default: [46, 196, 255])
-    // Color of platoon pings.
-    "squad-ping-color": %(squad-ping-color)s,
 
     // DO NOT touch "__version__" field
     "__version__": 9
