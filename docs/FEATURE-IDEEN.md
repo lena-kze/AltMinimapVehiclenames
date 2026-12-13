@@ -125,3 +125,25 @@ erst „Bereit“ und dann „Gefecht“.
 - Offen: Was passiert, wenn ein Mitglied genau in dem Moment auf
   „Nicht bereit“ geht? (Dann nur bereit melden, kein Start.)
 - Offen: Soll das auch mit nur einem Zugmitglied (2er-Zug) gelten?
+
+### Variante: Auto-Start, sobald alle bereit sind (notiert am 13.12.2026)
+
+**Wunsch:** Ein Haken, mit dem das Gefecht automatisch startet, sobald alle im
+Zug bereit sind, ohne dass ich überhaupt noch klicken muss.
+
+- Einstellbar über die Garagen-Einstellungen (Mod-Menü).
+- Zusätzlich vielleicht ein kleiner Haken direkt in der Garage (z. B. neben dem
+  Gefechts-Button), um es pro Sitzung schnell an/aus zu machen.
+  Hinweis: Ein Haken direkt in der Garage braucht ein eigenes UI-Element in der
+  Gameface-Oberfläche. Das ist deutlich aufwendiger als ein Eintrag im
+  Einstellungsmenü, eventuell nur über ein kleines eigenes Fenster/Overlay lösbar.
+- Ablauf: Zugführerin meldet sich bereit (oder ist es schon) -> Mod beobachtet
+  den Zug -> sobald alle belegten Slots bereit sind -> Gefecht starten.
+
+**Offen:**
+- Soll ich selbst auch automatisch bereit gehen, oder startet es erst, wenn ich
+  manuell bereit bin? (Vorschlag: erst, wenn ich bereit bin, damit nichts
+  ungewollt losgeht.)
+- Kurze Verzögerung/Abbruchmöglichkeit vor dem Start (z. B. 1–2 s mit Hinweis)?
+- Was, wenn jemand im Zug das Fahrzeug wechselt oder kurz „Nicht bereit“ geht?
+- Haken in der Garage pro Sitzung oder dauerhaft gespeichert?
