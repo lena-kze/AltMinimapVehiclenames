@@ -100,3 +100,28 @@ Solo-Pings blau (zum Prüfen im Trainingsraum). Für Releases immer `False` (ein
 **Wichtig nach WoT-Updates:** Die mitgelieferten SWFs ersetzen die Originale des Clients. Nach einem
 Client-Update `py -3 tools\build_ping_swfs.py` ausführen und neu bauen, sonst können veraltete SWFs
 mitkommen. Das Skript bricht ab, wenn sich der Aufbau der Symbole geändert hat.
+
+## Zug: automatisch bereit + ins Gefecht (notiert am 13.12.2026)
+
+**Status:** Idee, noch nicht umgesetzt. Baut auf dem Bereit-Button aus 1.4.0 auf.
+
+**Wunsch:** Als Zugführerin nur **einmal** auf den Gefechts-Button klicken statt
+erst „Bereit“ und dann „Gefecht“.
+
+- Eigene Option in den Garagen-Einstellungen, zusätzlich zum Bereit-Button
+  zuschaltbar (Standard noch offen).
+- Greift **nur**, wenn beide Zugmitglieder schon bereit sind.
+  Dann soll ein Klick: mich bereit melden und direkt danach das Gefecht starten.
+- Ist noch jemand nicht bereit, bleibt es beim normalen Verhalten aus 1.4.0
+  (Klick = nur bereit melden).
+
+**Technische Notizen (Stand 1.4.0):**
+- Bereit melden: `IPlatoonController.togglePlayerReadyAction()`
+  (Server-Anfrage `setReady`, danach 5 s Sperre für erneutes Umschalten;
+  die Sperre soll bleiben).
+- Gefecht erst starten, wenn der Server das Bereitsein bestätigt hat
+  (Callback/Unit-Event abwarten), sonst lehnt die Validierung ab.
+- Prüfen: alle anderen belegten Slots `isReady`, nicht in der Warteschlange.
+- Offen: Was passiert, wenn ein Mitglied genau in dem Moment auf
+  „Nicht bereit“ geht? (Dann nur bereit melden, kein Start.)
+- Offen: Soll das auch mit nur einem Zugmitglied (2er-Zug) gelten?
