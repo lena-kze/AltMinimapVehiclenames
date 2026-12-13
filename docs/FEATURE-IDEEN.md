@@ -103,7 +103,7 @@ mitkommen. Das Skript bricht ab, wenn sich der Aufbau der Symbole geändert hat.
 
 ## Zug: automatisch bereit + ins Gefecht (notiert am 13.12.2026)
 
-**Status:** Idee, noch nicht umgesetzt. Baut auf dem Bereit-Button aus 1.4.0 auf.
+**Status:** umgesetzt in 1.5.0 (Option `squad-ready-one-click`, Standard aus).
 
 **Wunsch:** Als Zugführerin nur **einmal** auf den Gefechts-Button klicken statt
 erst „Bereit“ und dann „Gefecht“.
@@ -127,6 +127,10 @@ erst „Bereit“ und dann „Gefecht“.
 - Offen: Soll das auch mit nur einem Zugmitglied (2er-Zug) gelten?
 
 ### Variante: Auto-Start, sobald alle bereit sind (notiert am 13.12.2026)
+
+**Status:** umgesetzt in 1.5.0 (Option `squad-auto-start`, Standard aus, nur im Einstellungsmenü).
+Entschieden: startet erst, wenn ich selbst bereit bin; sofort ohne Countdown; gilt auch im 2er-Zug.
+Nach Abbruch der Suche startet es erst wieder, wenn zwischendurch jemand nicht bereit war.
 
 **Wunsch:** Ein Haken, mit dem das Gefecht automatisch startet, sobald alle im
 Zug bereit sind, ohne dass ich überhaupt noch klicken muss.

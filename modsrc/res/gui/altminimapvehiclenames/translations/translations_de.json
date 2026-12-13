@@ -99,5 +99,15 @@
   "squad-ready-button.body": [
     "Bist du Zugführer und noch nicht bereit, zeigt der große Button oben in der Garage „Bereit!“ statt eines ausgegrauten „Gefecht!“. Ein Klick setzt dich nur auf bereit, das Gefecht startet dabei nicht.\n",
     "Sobald du bereit bist, wird daraus wieder der normale „Gefecht!“-Button. Als Zugmitglied und ohne Zug ändert sich nichts."
+  ],
+  "squad-ready-one-click.header": "Ein Klick: bereit + Gefecht",
+  "squad-ready-one-click.body": [
+    "Sind alle anderen im Zug schon bereit, setzt dich ein Klick auf „Bereit!“ bereit und startet direkt das Gefecht. Du musst nicht zweimal klicken.\n",
+    "Ist noch jemand nicht bereit, setzt dich der Klick wie gewohnt nur auf bereit. Funktioniert nur mit „„Bereit“ oben im Gefechts-Button“."
+  ],
+  "squad-auto-start.header": "Automatisch ins Gefecht, wenn alle bereit sind",
+  "squad-auto-start.body": [
+    "Bist du Zugführer und selbst bereit, startet das Gefecht automatisch, sobald alle anderen im Zug bereit sind (auch im 2er-Zug).\n",
+    "Bereit gehen musst du weiterhin selbst. Brichst du die Gefechtssuche ab, startet es erst wieder, nachdem jemand kurz nicht bereit war."
   ]
 }

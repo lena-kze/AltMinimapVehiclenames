@@ -98,5 +98,15 @@
   "squad-ready-button.body": [
     "If you are platoon commander and not ready yet, the big button at the top of the garage shows \"Ready!\" instead of a greyed out \"Battle!\". Clicking it only sets you ready, no battle is started.\n",
     "Once you are ready it turns back into the normal \"Battle!\" button. Nothing changes as a platoon member or without a platoon."
+  ],
+  "squad-ready-one-click.header": "One click: ready + battle",
+  "squad-ready-one-click.body": [
+    "If all other platoon members are already ready, one click on \"Ready!\" sets you ready and starts the battle right away. No second click needed.\n",
+    "If someone is not ready yet, the click only sets you ready as usual. Works only together with \"\"Ready\" in the battle button\"."
+  ],
+  "squad-auto-start.header": "Start battle automatically when everyone is ready",
+  "squad-auto-start.body": [
+    "If you are platoon commander and ready yourself, the battle starts automatically as soon as all other members are ready (also with only two players).\n",
+    "You still set yourself ready. If you cancel the battle search, it only starts again after someone was not ready in between."
   ]
 }

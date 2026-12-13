@@ -91,7 +91,9 @@ def _createPingSettingsPart():
 
 def _createReadySettingsPart():
     return [{'type': 'Label', 'text': (Tr.READY_SETTINGS_LABEL)}] + _emptyLine(2) + [
-     g_configParams.squadReadyButton.renderParam(header=Tr.SQUAD_READY_BUTTON_HEADER, body=Tr.SQUAD_READY_BUTTON_BODY)]
+     g_configParams.squadReadyButton.renderParam(header=Tr.SQUAD_READY_BUTTON_HEADER, body=Tr.SQUAD_READY_BUTTON_BODY),
+     g_configParams.squadReadyOneClick.renderParam(header=Tr.SQUAD_READY_ONE_CLICK_HEADER, body=Tr.SQUAD_READY_ONE_CLICK_BODY),
+     g_configParams.squadAutoStart.renderParam(header=Tr.SQUAD_AUTO_START_HEADER, body=Tr.SQUAD_AUTO_START_BODY)]
 
 
 def _createCreditsPart():

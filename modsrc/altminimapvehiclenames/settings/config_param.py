@@ -79,6 +79,10 @@ class ConfigParams(object):
             'squad-ping-color-enabled'], defaultValue=True, disabledValue=False)
         self.squadReadyButton = BooleanParam([
             'squad-ready-button'], defaultValue=True, disabledValue=False)
+        self.squadReadyOneClick = BooleanParam([
+            'squad-ready-one-click'], defaultValue=False, disabledValue=False)
+        self.squadAutoStart = BooleanParam([
+            'squad-auto-start'], defaultValue=False, disabledValue=False)
 
     @staticmethod
     def items():

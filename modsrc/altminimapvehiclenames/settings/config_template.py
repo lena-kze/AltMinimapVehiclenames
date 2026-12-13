@@ -98,7 +98,16 @@ CONFIG_TEMPLATE = '''{
     // you ready (no battle start). Once you are ready it shows "Battle" again.
     "squad-ready-button": %(squad-ready-button)s,
 
+    // Platoon commander: if all other members are already ready, one click on
+    // "Ready" sets you ready and starts the battle right away.
+    // Requires "squad-ready-button".
+    "squad-ready-one-click": %(squad-ready-one-click)s,
+
+    // Platoon commander: once you are ready, the battle starts automatically as
+    // soon as all other members are ready too.
+    "squad-auto-start": %(squad-auto-start)s,
+
     // DO NOT touch "__version__" field
-    "__version__": 10
+    "__version__": 11
 }
 '''

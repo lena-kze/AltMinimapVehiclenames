@@ -10,6 +10,7 @@ Prueft:
   - Fahrzeug nicht bereit / Abklingzeit / Header gesperrt -> Button grau
   - Einstellung aus und Mod global aus -> Original
   - Patch setzen/entfernen inkl. name mangling
+  - Ein Klick (bereit + Gefecht) und Auto-Start, wenn alle bereit sind
 """
 import sys
 import types as _t
@@ -37,7 +38,9 @@ class _FakeParam(object):
 
 
 g_configParams = _t.SimpleNamespace(enabled=_FakeParam(True, disabledValue=False),
-                                    squadReadyButton=_FakeParam(True, disabledValue=False))
+                                    squadReadyButton=_FakeParam(True, disabledValue=False),
+                                    squadReadyOneClick=_FakeParam(False, disabledValue=False),
+                                    squadAutoStart=_FakeParam(False, disabledValue=False))
 
 
 def _module(name, **attrs):
@@ -94,6 +97,14 @@ def adisp_process(gen_func):
 
 _module("adisp", adisp_process=adisp_process)
 
+PENDING = []
+_module("BigWorld", callback=lambda delay, fn: PENDING.append(fn))
+
+
+def runPending():
+    while PENDING:
+        PENDING.pop(0)()
+
 
 class Validation(object):
     def __init__(self, isValid, restriction=""):
@@ -106,6 +117,18 @@ class FakeEntity(object):
         self.validation = Validation(False, NOT_SELECTED)
         self.inQueue = False
         self.vehiclesReady = True
+        self.others = [(2, False), (3, False)]   # (dbID, bereit)
+        self.dispatcher = None
+
+    def getID(self):
+        return 77
+
+    def getUnitFullData(self, unitMgrID=None):
+        me = _t.SimpleNamespace(dbID=1, isReady=self.dispatcher.isReady if self.dispatcher else False)
+        slots = [_t.SimpleNamespace(player=me)]
+        slots += [_t.SimpleNamespace(player=_t.SimpleNamespace(dbID=d, isReady=r)) for d, r in self.others]
+        slots.append(_t.SimpleNamespace(player=None))
+        return _t.SimpleNamespace(playerInfo=me, slotsIterator=iter(slots))
 
     def canPlayerDoAction(self):
         return self.validation
@@ -154,7 +177,12 @@ class PrebattlePresenter(object):
         self.prbEntity = FakeEntity()
         self.prbDispatcher = FakeDispatcher()
         self._PrebattlePresenter__enabled = True
+        self.prbEntity.dispatcher = self.prbDispatcher
         self.battleStarts = 0
+        self.autoStarts = 0
+
+    def __startBattleHandler(self):
+        self.autoStarts += 1
 
     def __setStates(self):
         p = self.prbDispatcher.getPlayerInfo()
@@ -279,6 +307,119 @@ try:
 except Exception:
     ok = False
 check("Ohne Dispatcher: kein Absturz", ok and ns["needsReadyButton"](p) is False)
+
+# --- Ein Klick / Auto-Start ------------------------------------------------------
+def squad(othersReady=(False, False), meReady=False):
+    p = PrebattlePresenter()
+    p.prbEntity.others = [(i + 2, r) for i, r in enumerate(othersReady)]
+    p.prbDispatcher.isReady = meReady
+    p.prbEntity.validation = Validation(True) if meReady else Validation(False, NOT_SELECTED)
+    p.refresh()   # erster Blick
+    runPending()
+    return p
+
+
+def setReady(p, meReady=None, others=None):
+    if meReady is not None:
+        p.prbDispatcher.isReady = meReady
+        p.prbEntity.validation = Validation(True) if meReady else Validation(False, NOT_SELECTED)
+    if others is not None:
+        p.prbEntity.others = [(i + 2, r) for i, r in enumerate(others)]
+    p.refresh()
+    runPending()
+
+
+# Ein Klick aus: alle anderen bereit, Klick -> nur bereit, kein Start
+toggles = PLATOON.toggles
+p = squad(othersReady=(True, True))
+p._onAction({"action": "readyAction"})
+setReady(p, meReady=True)
+check("Ein Klick aus: nur bereit, kein Start", p.autoStarts == 0 and PLATOON.toggles == toggles + 1)
+
+g_configParams.squadReadyOneClick.value = True
+p = squad(othersReady=(True, True))
+p._onAction({"action": "readyAction"})
+check("Ein Klick: noch kein Start vor Server-Bestaetigung", p.autoStarts == 0)
+setReady(p, meReady=True)
+check("Ein Klick: nach Bestaetigung startet Gefecht", p.autoStarts == 1)
+setReady(p)
+check("Ein Klick: nur einmal gestartet", p.autoStarts == 1)
+
+p = squad(othersReady=(True, False))
+p._onAction({"action": "readyAction"})
+setReady(p, meReady=True)
+check("Ein Klick: ein Mitglied nicht bereit -> nur bereit", p.autoStarts == 0)
+setReady(p, others=(True, True))
+check("Ein Klick: spaeter alle bereit, ohne Auto-Start kein Start", p.autoStarts == 0)
+
+p = squad(othersReady=(True, True))
+p._onAction({"action": "readyAction"})
+setReady(p, others=(True, False))
+setReady(p, meReady=True)
+check("Ein Klick: Mitglied geht vorher auf nicht bereit -> kein Start", p.autoStarts == 0)
+
+p = squad(othersReady=(True,))
+p._onAction({"action": "readyAction"})
+setReady(p, meReady=True)
+check("Ein Klick: 2er-Zug", p.autoStarts == 1)
+g_configParams.squadReadyOneClick.value = False
+
+# Auto-Start
+g_configParams.squadAutoStart.value = True
+p = squad(othersReady=(False, False), meReady=True)
+setReady(p, others=(True, False))
+check("Auto-Start: erst einer bereit -> kein Start", p.autoStarts == 0)
+setReady(p, others=(True, True))
+check("Auto-Start: alle bereit -> Start", p.autoStarts == 1)
+p.prbEntity.inQueue = True
+setReady(p)
+p.prbEntity.inQueue = False
+setReady(p)
+check("Auto-Start: nach Abbruch der Suche kein neuer Start", p.autoStarts == 1)
+setReady(p, others=(True, False))
+setReady(p, others=(True, True))
+check("Auto-Start: nach erneutem Bereit wieder Start", p.autoStarts == 2)
+
+p = squad(othersReady=(True, True), meReady=True)
+setReady(p)
+check("Auto-Start: beim Oeffnen schon alle bereit -> nicht sofort", p.autoStarts == 0)
+
+p = squad(othersReady=(True, True), meReady=False)
+setReady(p, meReady=True)
+check("Auto-Start: ich gehe zuletzt bereit -> Start", p.autoStarts == 1)
+
+p = squad(othersReady=(False,), meReady=True)
+p.prbEntity.inQueue = True
+setReady(p, others=(True,))
+check("Auto-Start: manuell gestartete Suche, keine Doppelung", p.autoStarts == 0)
+p.prbEntity.inQueue = False
+setReady(p)
+check("Auto-Start: nach manueller Suche + Abbruch kein Start", p.autoStarts == 0)
+
+p = squad(othersReady=(), meReady=True)
+setReady(p)
+check("Auto-Start: allein im Zug -> kein Start", p.autoStarts == 0)
+
+p = squad(othersReady=(False, False), meReady=True)
+p.prbDispatcher.isCreator = False
+setReady(p, others=(True, True))
+check("Auto-Start: als Zugmitglied -> kein Start", p.autoStarts == 0)
+
+p = squad(othersReady=(False, False), meReady=True)
+p._PrebattlePresenter__enabled = False
+setReady(p, others=(True, True))
+check("Auto-Start: Header gesperrt -> kein Start", p.autoStarts == 0)
+
+g_configParams.enabled.value = False
+p = squad(othersReady=(False, False), meReady=True)
+setReady(p, others=(True, True))
+check("Auto-Start: Mod global aus -> kein Start", p.autoStarts == 0)
+g_configParams.enabled.value = True
+g_configParams.squadAutoStart.value = False
+
+p = squad(othersReady=(False, False), meReady=True)
+setReady(p, others=(True, True))
+check("Auto-Start aus: kein Start", p.autoStarts == 0)
 
 # --- Patch entfernen -------------------------------------------------------------
 ns["fini"]()

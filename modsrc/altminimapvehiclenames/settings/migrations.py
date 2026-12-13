@@ -17,7 +17,8 @@ class ConfigVersion(object):
     V8 = 8
     V9 = 9
     V10 = 10
-    CURRENT = V10
+    V11 = 11
+    CURRENT = V11
 
 
 def _migrateV1ToV2(configDict):
@@ -65,6 +66,12 @@ def _migrateV9ToV10(configDict):
     configDict.setdefault('squad-ready-button', True)
 
 
+def _migrateV10ToV11(configDict):
+    # V11: Zugfuehrer - ein Klick bereit + Gefecht, automatischer Start.
+    configDict.setdefault('squad-ready-one-click', False)
+    configDict.setdefault('squad-auto-start', False)
+
+
 _MIGRATIONS = {
     ConfigVersion.V2: _migrateV1ToV2,
     ConfigVersion.V3: _migrateV2ToV3,
@@ -74,6 +81,7 @@ _MIGRATIONS = {
     ConfigVersion.V8: _migrateV7ToV8,
     ConfigVersion.V9: _migrateV8ToV9,
     ConfigVersion.V10: _migrateV9ToV10,
+    ConfigVersion.V11: _migrateV10ToV11,
 }
 
 
