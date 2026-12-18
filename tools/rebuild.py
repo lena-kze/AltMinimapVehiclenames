@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild der AltMinimapVehiclenamesLena .wotmod (Standalone-Python-Mod).
+"""Rebuild der MinimapFeatures .wotmod (frueher AltMinimapVehiclenames) (Standalone-Python-Mod).
 
 Ablauf:
   1. Alle .py-Dateien unter modsrc mit Python 2.7 zu .pyc kompilieren
@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
 MODSRC = os.path.join(ROOT, "modsrc")
 BUILD_DIR = os.path.join(ROOT, "build")
-MOD_NAME = "AltMinimapVehiclenames"
+MOD_NAME = "MinimapFeatures"
 WOTMOD = os.path.join(BUILD_DIR, MOD_NAME + ".wotmod")
 
 # WoT-Installationsziel (wird zur Laufzeit geprueft)

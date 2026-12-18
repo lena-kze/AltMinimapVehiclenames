@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 from gui.modsSettingsApi import g_modsSettingsApi
 
 modLinkage = 'com.github.lena.altminimapvehiclenames'
-modDisplayName = 'AltMinimapVehiclenames'
+modDisplayName = 'Minimap Features'
 
 
 def registerSoftDependencySupport():

@@ -405,13 +405,13 @@ check("Kaputte JSON: loadConfigDict wirft ConfigException", raised)
 # 8) Translations: DE/EN, Cache-Reset, Fallback, Sprachwechsel
 # ----------------------------------------------------------------------
 translations.loadTranslations("de")
-check("Tr.MODNAME DE", same(Tr.MODNAME, "AltMinimapVehiclenames"))
+check("Tr.MODNAME DE", same(Tr.MODNAME, "Minimap Features"))
 check("Tr.OPTION_HIDE_ON_ALT DE",
       same(Tr.OPTION_HIDE_ON_ALT, "Bei ALT verstecken"))
 de_modname = Tr.MODNAME
 translations.loadTranslations("en")
 check("Sprachwechsel: Tr.MODNAME NEU (Cache-Reset)",
-      same(Tr.MODNAME, "AltMinimapVehiclenames"))
+      same(Tr.MODNAME, "Minimap Features"))
 check("Tr.OPTION_HIDE_ON_ALT EN",
       same(Tr.OPTION_HIDE_ON_ALT, "Hide on ALT"))
 check("getTranslation Untranslated-Token", same(getTranslation("fake.token"), "fake.token"))
@@ -451,7 +451,7 @@ check("MSA-Test: Default-Config geladen",
 msa_support.registerSoftDependencySupport()
 modal, handler = FAKE_MSA.templates[msa_support.modLinkage]
 check("modLinkage", same(msa_support.modLinkage, "com.github.lena.altminimapvehiclenames"))
-check("modDisplayName", same(msa_support.modDisplayName, "AltMinimapVehiclenames"))
+check("modDisplayName", same(msa_support.modDisplayName, "Minimap Features"))
 credits = [p for p in modal["column1"] if p.get("type") == "Label"][-1]
 check("Credits ohne Regenbogen", credits["text"] == "Von Lena_Kze in Deutschland gemacht. <3")
 check("Gegnerische-Züge-Beschriftung",

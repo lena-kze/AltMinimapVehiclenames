@@ -1,7 +1,7 @@
 <root>
    <id>com.github.lena.altminimapvehiclenames</id>
-   <version>1.5.0</version>
-   <name>AltMinimapVehiclenames</name>
-   <description>Zeigt Fahrzeugnamen auf der Minimap an, abhängig von der Alt-Taste. Zug-Pings in Blau (Minimap + Spielwelt). Bereit-Button, Ein-Klick-Start und Auto-Start für Zugführer in der Garage. Eigene Einstellungsseite.</description>
+   <version>1.5.1</version>
+   <name>Minimap Features</name>
+   <description>Minimap Features (früher AltMinimapVehiclenames): Fahrzeugnamen auf der Minimap, abhängig von der Alt-Taste. Zug-Pings in Blau (Minimap + Spielwelt). Bereit-Button, Ein-Klick-Start und Auto-Start für Zugführer in der Garage. Eigene Einstellungsseite.</description>
    <author>Lena_Kze</author>
 </root>

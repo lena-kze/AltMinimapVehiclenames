@@ -35,7 +35,7 @@ class AltMinimapVehiclenamesMod(object):
         except Exception:
             logger.error('Error occurred while initializing AltMinimapVehiclenames mod', exc_info=True)
             from altminimapvehiclenames.utils import displayDialog
-            displayDialog('Error occurred while initializing AltMinimapVehiclenames mod.\nContact mod developer with error logs for further support.')
+            displayDialog('Error occurred while initializing Minimap Features mod.\nContact mod developer with error logs for further support.')
 
     def __resolveSoftDependenciesSafely(self):
         try:

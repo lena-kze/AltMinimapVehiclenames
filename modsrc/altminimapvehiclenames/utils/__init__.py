@@ -45,7 +45,7 @@ def displayDialog(message):
     try:
         from gui import DialogsInterface
         from gui.Scaleform.daapi.view.dialogs import SimpleDialogMeta, I18nInfoDialogButtons
-        DialogsInterface.showDialog(SimpleDialogMeta(title='AltMinimapVehiclenames', message=message, buttons=I18nInfoDialogButtons(i18nKey='common/error')), (lambda result: None))
+        DialogsInterface.showDialog(SimpleDialogMeta(title='Minimap Features', message=message, buttons=I18nInfoDialogButtons(i18nKey='common/error')), (lambda result: None))
     except Exception:
         logger.warning('Failed to display warning dialog window.', exc_info=True)
 

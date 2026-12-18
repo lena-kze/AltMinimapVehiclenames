@@ -60,7 +60,7 @@ check("Code-Tokens in DE vorhanden", used_tokens <= set(de))
 check("Code-Tokens in EN vorhanden", used_tokens <= set(en))
 
 # Konkrete Kernwerte.
-check("modname DE", de.get("modname") == "AltMinimapVehiclenames")
+check("modname DE", de.get("modname") == "Minimap Features")
 check("option.hide-on-alt DE == 'Bei ALT verstecken'",
       de.get("option.hide-on-alt") == "Bei ALT verstecken")
 check("option.hide-on-alt EN == 'Hide on ALT'",
